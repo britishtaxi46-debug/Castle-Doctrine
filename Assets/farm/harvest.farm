@@ -423,7 +423,7 @@
     {
       "Name": "Harvest Hollow",
       "Scene": "scenes/harvest.scene",
-      "Description": "A lone farmhouse in the valley, fenced fields on every side.",
+      "Description": "A lone farmhouse in the valley. The fences won't hold for long.",
       "Icon": "agriculture"
     }
   ]

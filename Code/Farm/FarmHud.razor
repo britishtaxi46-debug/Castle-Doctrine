@@ -20,9 +20,9 @@
             @if(home)
             {
                 <div class="hero">
-                    <div class="badge in1"><div class="light"></div>COUNTY 07  ·  NIGHT WATCH</div>
+                    <div class="badge in1"><div class="light"></div>COUNTY 07  ·  EMERGENCY BROADCAST</div>
                     <div class="mast in1"><div class="word">FARM</div><div class="word gold">DEFENSE</div></div>
-                    <div class="tagline in2">Three nights. One farm. Keep the lights on and the sky clear.</div>
+                    <div class="tagline in2">Three nights. One farmhouse. No one is coming to help.</div>
 
                     <div class="mapcard in2">
                         <button class="arrow" onclick=@(()=>f.CycleMap(-1))><i>chevron_left</i></button>
@@ -242,7 +242,7 @@
                             <div class="section">MODE</div>
                             <div class="row">
                                 <button class="tabbtn @(!f.Endless?"selected":"")" onclick=@(()=>SetMode(false))><i>nights_stay</i>Three Nights</button>
-                                <button class="tabbtn @(f.Endless?"selected":"") @(s.Wins>0?"":"locked")" onclick=@(()=>SetMode(true))><i>all_inclusive</i>Never-Ending</button>
+                                <button class="tabbtn @(f.Endless?"selected":"") @(s.Wins>0?"":"locked")" onclick=@(()=>SetMode(true))><i>all_inclusive</i>Endless Siege</button>
                             </div>
                             <div class="section">MAP</div>
                             <div class="listrow"><i>@(f.SelectedMap.Icon??"map")</i><div class="grow">@f.SelectedMap.Name</div><div class="dim">@f.SelectedMap.Description</div></div>
@@ -471,7 +471,7 @@
     bool confirm;
     List<LobbyInformation> servers=new();
     readonly string[] tabs={"Farmer","Armory","Progress","Settings","How to play","Credits"};
-    readonly string[] abilities={"Overclock","Tracker","Livestock Medicine","Big Bang","Lasso"};
+    readonly string[] abilities={"Overclock","Tracker","Field Medicine","Demolition Charge","Snare"};
     readonly string[] slotNames={"PRIMARY","SIDEARM","MELEE"};
     readonly string[] mods={"Sight: 14% less spread","Magazine: 20% capacity","Barrel: 8% damage","Grip: 20% less recoil"};
     readonly string[] branches={"Turret • +20 HP","Motor • +2s boost","Repair • +20 HP","Precision • +6% aimed damage","Breaker • +8 ship damage","Survival • +1 trap","Cloud • +1 heal","Revive • +10% speed","Supplies • +1 scrap","Charge • +35 damage","Stock • +1 dynamite","Blast • +20 damage","Armor • +5 HP","Boards • +20 HP","Melee • +8 damage"};
@@ -511,7 +511,7 @@
         Gain(ref lastGrenades,p.Grenades,"local_fire_department","DYNAMITE",false);
         if(f.Warning!=lastWarning){if(!string.IsNullOrEmpty(f.Warning)){Play("warning");Toast("warning",f.Warning);}lastWarning=f.Warning;}
         if(f.EventName!=lastEvent){if(!string.IsNullOrEmpty(f.EventName)){Play("warning");Banner("WEATHER EVENT",f.EventName.ToUpperInvariant(),EventHint(f.EventName),2.6f);}lastEvent=f.EventName;}
-        if(f.Night!=lastNight && f.Phase==Season.Prep && lastNight>0){Banner("DAWN",$"NIGHT {lastNight} SURVIVED","Rebuild before dark",3);Play("dawn");}
+        if(f.Night!=lastNight && f.Phase==Season.Prep && lastNight>0){Banner("DAWN",$"NIGHT {lastNight} SURVIVED","Repair what you can. They come back at dark.",3);Play("dawn");}
         lastNight=f.Night;
     }
     // --- music & ambience (free s&box cloud packages) ---
@@ -519,9 +519,9 @@
     SoundEvent menuTrack,prepTrack,nightTrack,droneTrack;
     void Music(FarmMatch f)
     {
-        menuTrack??=Cloud.SoundEvent("projectwolves.mainmenuloop1");
+        menuTrack??=Cloud.SoundEvent("notpointless.ambvoidairydrift");
         prepTrack??=Cloud.SoundEvent("subzerostudios.windoutdoors");
-        nightTrack??=Cloud.SoundEvent("carsonk.mus_night_time_walk");
+        nightTrack??=Cloud.SoundEvent("notpointless.ambvoidsubrumble");
         droneTrack??=Cloud.SoundEvent("notpointless.ambvoiddeepdrone");
         float v=Math.Clamp(f.Save.Music,0,1);
         bool menu=!f.Active, night=f.Fighting;
@@ -562,11 +562,11 @@
         switch(to)
         {
             case Season.Lobby: if(from==Season.Menu) Play("ui_open"); break;
-            case Season.Prep: Banner($"NIGHT {f.Night}  ·  {f.Tier.Name.ToUpperInvariant()}","PREPARE THE FARM","Gather supplies and board up before sundown",3.4f); Play("dawn"); break;
-            case Season.Night: Banner($"NIGHT {f.Night}","THEY'RE COMING","Hold the farmhouse until sunrise",3.4f); Play("night_falls"); break;
+            case Season.Prep: Banner($"NIGHT {f.Night}  ·  {f.Tier.Name.ToUpperInvariant()}","FORTIFY","Scavenge, board up, set traps. Sundown is coming.",3.4f); Play("dawn"); break;
+            case Season.Night: Banner($"NIGHT {f.Night}","THEY'RE HERE","Hold the farmhouse until sunrise",3.4f); Play("night_falls"); break;
             case Season.Shields: Banner("FINAL ASSAULT","DESTROY THE PODS","Three shield pods protect the mothership",3.4f); Play("night_falls"); break;
             case Season.Hull: Banner("SHIELDS DOWN","MAN THE FLAK GUN","Hold E by the flak gun and aim at the hull",3.4f); Play("warning"); break;
-            case Season.Core: Banner("HULL BREACHED","DESTROY THE CORE","One last push",3.4f); Play("warning"); break;
+            case Season.Core: Banner("HULL BREACHED","DESTROY THE CORE","End this",3.4f); Play("warning"); break;
             case Season.Won: Play("victory"); break;
             case Season.Lost: Play("defeat"); break;
         }
@@ -585,7 +585,7 @@
         if(f.Play(privacy)) loading=name;
     }
     static string DiffIcon(int i)=>i switch{0=>"sentiment_satisfied",1=>"local_fire_department",2=>"whatshot",_=>"skull"};
-    static string DiffBlurb(int i)=>i switch{0=>"The intended experience.",1=>"Tougher aliens, better pay.",2=>"Elite waves arrive a night early.",_=>"Everything wants you dead."};
+    static string DiffBlurb(int i)=>i switch{0=>"The intended experience.",1=>"Tougher aliens, better pay.",2=>"Elite waves arrive a night early.",_=>"You will not survive. Try anyway."};
     void Abandon(Farmer p){F.Abandon();if(p!=null)p.Paused=false;}
     void Home(){tab="Play";confirm=false;}
     void Coop()=>tab="Co-op";
@@ -607,12 +607,12 @@
     string NightOf(FarmMatch f)=>f.Endless?$"NIGHT {f.Night}":$"NIGHT {f.Night}/3";
     string PhaseName(FarmMatch f)=>f.Phase switch{Season.Prep=>NightOf(f)+" · PREP",Season.Night=>NightOf(f),Season.Shields=>"SHIELD PODS",Season.Hull=>"HULL",Season.Core=>"CORE",_=>f.Phase.ToString().ToUpperInvariant()};
     string PageTitle(FarmMatch f)=>f.Active?"Field radio":f.Phase switch{
-        Season.Menu=>tab,Season.Won=>"Harvest saved!",Season.Lost=>"Farm overrun",Season.Planning=>"Plan your defense",_=>"Mission briefing"};
+        Season.Menu=>tab,Season.Won=>"Farm held",Season.Lost=>"Farm lost",Season.Planning=>"Plan your defense",_=>"Mission briefing"};
     string PageSub(FarmMatch f)=>f.Active?"Adjust settings or head back out.":f.Phase switch{
-        Season.Menu=>tab switch{"Co-op"=>"Defend the farm with up to eight friends.","Farmer"=>"Pick a class and spend skill points.","Armory"=>"Buy weapons and set up your kits.","Progress"=>"Your record across every farm.","Settings"=>"Camera, aim and effects.","How to play"=>"Everything you need for the first night.",_=>""},
-        Season.Won=>"The cows have voted to keep you.",Season.Lost=>"The scarecrow is filing for overtime.",
+        Season.Menu=>tab switch{"Co-op"=>"Hold the farm with up to eight survivors.","Farmer"=>"Choose your role and assign skill points.","Armory"=>"Buy weapons and set up your kits.","Progress"=>"Your record across every farm.","Settings"=>"Camera, aim and effects.","How to play"=>"What you need to survive the first night.",_=>""},
+        Season.Won=>"The ship is down. The rest of the county was not so lucky.",Season.Lost=>"No one was left to hold the line.",
         Season.Planning=>"Pick a plot on the map, then order one delivery. Charged when the run starts.",
-        _=>(f.Endless?"Never-Ending Harvest":"Three Nights")+"  ·  "+f.Tier.Name};
+        _=>(f.Endless?"Endless Siege":"Three Nights")+"  ·  "+f.Tier.Name};
     string NextLabel(FarmMatch f)=>f.Phase switch{Season.Lobby=>"PLAN DEFENSE",Season.Planning=>"START NIGHT 1",_=>"PLAY AGAIN"};
     string NextSub(FarmMatch f)=>f.Phase switch{Season.Lobby=>"Choose a delivery for your farm",Season.Planning=>"Prep phase begins immediately",_=>"Return to the briefing"};
     string Objective(FarmMatch f)=>f.Phase switch {
