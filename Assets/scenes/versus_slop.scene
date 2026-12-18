@@ -59,7 +59,7 @@
       "Rotation": "-0.161728993,0.390448302,0.346828997,0.837319016",
       "Scale": "1,1,1",
       "Tags": "light_directional,light",
-      "Enabled": false,
+      "Enabled": true,
       "NetworkMode": 2,
       "NetworkFlags": 0,
       "NetworkOrphaned": 0,
@@ -161,7 +161,7 @@
       "Rotation": "0,0,0,1",
       "Scale": "1,1,1",
       "Tags": "",
-      "Enabled": true,
+      "Enabled": false,
       "NetworkMode": 2,
       "NetworkFlags": 0,
       "NetworkOrphaned": 0,
@@ -416,22 +416,16 @@
           "UsesLoadout": false
         },
         {
-          "__type": "CsCrosshair",
-          "__guid": "f94ecd21-a990-486c-a306-039d5b27b4c9",
+          "__type": "SlopOperator",
+          "__guid": "9ff755a8-f8e2-462b-8edc-2ff85469489d",
           "__enabled": true,
           "Flags": 0,
-          "Color": "0.3,1,0.3,1",
-          "Length": 7,
-          "MinGap": 4,
           "OnComponentDestroy": null,
           "OnComponentDisabled": null,
           "OnComponentEnabled": null,
           "OnComponentFixedUpdate": null,
           "OnComponentStart": null,
-          "OnComponentUpdate": null,
-          "ShowAmmo": true,
-          "ShowSpeed": true,
-          "Thickness": 2
+          "OnComponentUpdate": null
         }
       ],
       "Children": [
@@ -582,39 +576,37 @@
       ]
     },
     {
-      "__guid": "dc306277-6b68-4bbc-8ab1-945c45ba78ac",
+      "__guid": "4568b0f9-be1f-48da-81b9-7504047d2e2a",
       "__version": 2,
       "Flags": 0,
-      "Name": "Flatgrass Map",
+      "Name": "Versus Slop",
       "Position": "0,0,0",
       "Rotation": "0,0,0,1",
       "Scale": "1,1,1",
       "Tags": "",
       "Enabled": true,
-      "NetworkMode": 2,
+      "NetworkMode": 1,
       "NetworkFlags": 0,
       "NetworkOrphaned": 0,
       "NetworkTransmit": true,
       "OwnerTransfer": 1,
       "Components": [
         {
-          "__type": "Sandbox.MapInstance",
-          "__guid": "9b40dc83-f039-4658-a061-7ef37d8e9d0d",
+          "__type": "SlopMission",
+          "__guid": "fc43e547-2fc7-47b8-9590-a67ad0492290",
           "__enabled": true,
           "Flags": 0,
-          "__version": 1,
-          "EnableCollision": true,
-          "MapName": "facepunch.flatgrass",
-          "NoOrigin": false,
           "OnComponentDestroy": null,
           "OnComponentDisabled": null,
           "OnComponentEnabled": null,
           "OnComponentFixedUpdate": null,
           "OnComponentStart": null,
           "OnComponentUpdate": null,
-          "OnMapLoaded": null,
-          "OnMapUnloaded": null,
-          "UseMapFromLaunch": false
+          "Template": {
+            "_type": "gameobject",
+            "go": "fde76e17-1db9-4ccc-a193-897fddbc6239"
+          },
+          "WaveSize": 8
         }
       ],
       "Children": []

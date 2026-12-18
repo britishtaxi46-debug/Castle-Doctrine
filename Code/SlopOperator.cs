@@ -64,10 +64,10 @@ public sealed class SlopOperator : Component
             if(friend!=null) friend.Health=Role==0?90:50;
             else mission.Activate(this);
         }
-        if((action==3 || action==4) && mission.Phase==0 && WorldPosition.Length<150 && Armor==40 && Health==100 && Role==0)
+        if(action==4 && mission.Phase==0 && WorldPosition.Length<150 && Armor==40 && Health==100 && Role==0)
         {
-            Role=action-3;
-            if(Role==1) Armor=80;
+            Role=1;
+            Armor=80;
         }
     }
 
@@ -79,7 +79,7 @@ public sealed class SlopOperator : Component
         shot=Time.Now+.095f;
         Ammo--;
         var eye=pc.EyePosition;
-        var tr=Scene.Trace.Ray(eye,eye+direction*5000).IgnoreGameObjectHierarchy(GameObject).Run();
+        var tr=Scene.Trace.Ray(eye,eye+direction*5000).IgnoreGameObjectHierarchy(GameObject).HitTriggers().Run();
         var z=tr.GameObject?.Components.Get<SlopInfected>();
         if(z.IsValid() && (z.Health-=tr.EndPosition.z-z.WorldPosition.z>53?95:34)<=0) z.GameObject.Destroy();
         Feedback(z!=null);
@@ -108,6 +108,11 @@ public sealed class SlopOperator : Component
             }
         }
         if(IsProxy || !Scene.Camera.IsValid()) return;
+        if(WorldPosition.z < -100)
+        {
+            pc.Body.Velocity=Vector3.Zero;
+            WorldPosition=new Vector3(0,0,10);
+        }
         bool alive=Health>0 && mission.Phase<2;
         pc.UseInputControls=alive;
         if(!alive) pc.WishVelocity=Vector3.Zero;
@@ -176,6 +181,12 @@ public sealed class SlopOperator : Component
         Label($"VERSUS SLOP    /    SECTOR {mission.Seed}    /    {xp} XP    {credits} CR",80,Color.White,16);
         Label(Health<0?"SPECTATING":Health==0?"DOWNED    /    NEED REVIVE":Time.Now<hit?"X":"+",mid.y,Time.Now<hit?Color.Red:Color.White,26);
         Label($"{(Role==0?"DOC":"BULWARK")}    {Math.Max(0,Health)} HP    {Armor} ARMOR         M4    {(Reloading?"RELOADING":$"{Ammo} / {Reserve}")}",Screen.Height-60,Color.White,24);
+        int row=0;
+        foreach(var mate in mission.Team.Where(p=>p!=this))
+        {
+            string status=mate.Health<0?"OUT":mate.Health==0?"DOWN":$"{mate.Health} HP";
+            Label($"{mate.GameObject.Name}    {status}    {(int)(mate.WorldPosition.Distance(WorldPosition)*.0254f)} m",110+row++*21,mate.Health>0?Color.White:Color.Red,16);
+        }
         if(mission.Team.Any(p=>p!=this && p.Health==0 && p.WorldPosition.Distance(WorldPosition)<110))
             Label("[E] REVIVE",mid.y+60,Color.Green);
         else if(WorldPosition.Length<150 && mission.Phase==0 && Role==0)

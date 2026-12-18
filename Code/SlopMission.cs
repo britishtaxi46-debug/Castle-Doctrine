@@ -101,7 +101,7 @@ public sealed class SlopMission : Component
             var hit=g.Components.Create<BoxCollider>();
             hit.Center=Vector3.Up*34;
             hit.Scale=new(32,32,68);
-            hit.Static=true;
+            hit.IsTrigger=true;
             g.Components.Create<SlopInfected>();
             g.NetworkSpawn();
         }
@@ -128,6 +128,8 @@ public sealed class SlopMission : Component
             g.Name=c.DisplayName;
             g.NetworkSpawn(true,c);
         }
+        foreach(var p in Team)
+            if(p.WorldPosition.z < -100) p.Hurt(1000);
         if(Phase>=2)
         {
             if(Time.Now<restart) return;
@@ -166,9 +168,12 @@ public sealed class SlopInfected : Component
                 target.Hurt(14);
                 attack=Time.Now+1.1f;
             }
-            next=mission.Waypoint(WorldPosition,target.WorldPosition);
+            next=delta.WithZ(0).Length<44 ? WorldPosition : mission.Waypoint(WorldPosition,target.WorldPosition);
         }
         var dir=(next-WorldPosition).WithZ(0);
+        var renderer=Components.Get<SkinnedModelRenderer>();
+        renderer.Animation.Parameters.TrySet("move_speed",dir.Length<8?0f:87f);
+        renderer.Animation.Parameters.TrySet("move_x",dir.Length<8?0f:87f);
         if(dir.Length<8) return;
         WorldRotation=Rotation.LookAt(dir.Normal);
         WorldPosition+=dir.Normal*Time.Delta*87;
