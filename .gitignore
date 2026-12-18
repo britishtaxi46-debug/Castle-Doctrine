@@ -27,3 +27,6 @@ Exports/
 .collaboration/
 obj/
 bin/
+
+# Personal AI tool config (machine-specific paths)
+.codex/config.toml
