@@ -7,7 +7,7 @@
 @inherits PanelComponent
 
 <root>
-@if (F?.Rules != null && F.Save != null)
+@if (F?.Rules?.CanPlay()==true && F.Save != null)
 {
     var f=F;
     var s=f.Save;
@@ -19,7 +19,7 @@
             <div class="sheet">
                 <div class="eyebrow">COUNTY 07  /  EMERGENCY BROADCAST</div>
                 <div class="title">@(f.Active?"Field radio":f.Phase==Season.Menu?r.Title:f.Phase==Season.Won?"Harvest saved":f.Phase==Season.Lost?"Farm overrun":f.Phase==Season.Planning?"Plot your defense":"The farmhouse")</div>
-                <div class="strip">@r.Jobs[s.Job]  /  LV @s.Level(s.Job)   •   @s.Coins coins   •   @r.Guns[s.Kit[0]].Name</div>
+                <div class="strip">@($"{r.Jobs[s.Job]}  /  LV {s.Level(s.Job)}   •   {s.Coins} coins   •   {r.Guns[s.Kit[0]].Name}")</div>
                 @if (f.Active)
                 {
                     <button class="hot" onclick=@(()=>p.Paused=false)>Back to the field</button>

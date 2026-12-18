@@ -45,7 +45,7 @@ public sealed class FarmMatch : Component
     bool solo;
     protected override void OnStart()
     {
-        Rules=ResourceLibrary.Get<FarmRules>(RulesPath);
+        Rules=FarmRules.Resolve(RulesPath);
         Marks=Scene.GetAllComponents<FarmMarker>().ToArray();
         template=GameObject.GetPrefab(FarmerPath);
         Save=FarmProfile.Load(Rules);
@@ -193,7 +193,11 @@ public sealed class FarmMatch : Component
     }
     protected override void OnUpdate()
     {
-        if(Rules==null) return;
+        if(Rules?.CanPlay()!=true)
+        {
+            Rules=FarmRules.Resolve(RulesPath);
+            if(Phase==Season.Menu || Save==null) Save=FarmProfile.Load(Rules);
+        }
         UpdateScenery();
         FarmArt.Sky(this);
         if(!Networking.IsHost || Phase==Season.Menu) return;
