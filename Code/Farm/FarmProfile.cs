@@ -8,7 +8,10 @@ public sealed class FarmProfile
     public int Job { get; set; }
     public int Slot { get; set; }
     public int Highest { get; set; }=1;
-    public int Unlocked { get; set; }=2;
+    public int Unlocked { get; set; }=1;
+    public int Map { get; set; }
+    public int Difficulty { get; set; }
+    public float Music { get; set; }=.6f;
     public int Wins { get; set; }
     public int[] Best { get; set; }=new int[5];
     public int[] XP { get; set; }=new int[5];
@@ -43,7 +46,15 @@ public sealed class FarmProfile
             {
                 if(!FileSystem.Data.FileExists(path)) continue;
                 var p=FileSystem.Data.ReadJson<FarmProfile>(path);
-                if(p?.Version==1 && p.Job>=0 && p.Job<5 && p.Kits.Length==15 && p.XP.Length==5 && p.Owned!=null && p.Skills.Length==15 && p.Kit.Length==3 && p.Kit.All(id=>id>=0 && id<r.Guns.Length)) return p;
+                if(p?.Version==1 && p.Job>=0 && p.Job<5 && p.Kits.Length==15 && p.XP.Length==5 && p.Owned!=null && p.Skills.Length==15 && p.Kit.Length==3 && p.Kit.All(id=>id>=0 && id<r.Guns.Length))
+                {
+                    // Saves from the five-tier era: clamp to the four current tiers.
+                    int top=r.Difficulties.Length-1;
+                    p.Unlocked=Math.Clamp(p.Unlocked,1,top);
+                    p.Difficulty=Math.Clamp(p.Difficulty,0,p.Unlocked);
+                    if(p.Best.Length<r.Difficulties.Length)p.Best=new int[r.Difficulties.Length];
+                    return p;
+                }
             }
             catch(Exception e){Log.Warning(e.Message);}
         }

@@ -9,7 +9,7 @@ public sealed class FarmMatch : Component
     public FarmRules Rules { get; private set; }
     [Sync(SyncFlags.FromHost)] public Season Phase { get; set; }
     [Sync(SyncFlags.FromHost)] public int Night { get; set; }
-    [Sync(SyncFlags.FromHost)] public int Difficulty { get; set; } = 1;
+    [Sync(SyncFlags.FromHost)] public int Difficulty { get; set; }
     [Sync(SyncFlags.FromHost)] public bool Endless { get; set; }
     [Sync(SyncFlags.FromHost)] public float Clock { get; set; }
     [Sync(SyncFlags.FromHost)] public int Coins { get; set; }
@@ -52,6 +52,49 @@ public sealed class FarmMatch : Component
         Director=new HarvestDirector(this);
         UpdateScenery();
         foreach(var issue in Issues()) Log.Warning(issue);
+        // Arrived here from the menu's map picker: finish the Play click.
+        if(PendingHost is int pending){ PendingHost=null; Host(pending); }
+    }
+
+    // ---- Maps ----
+    /// <summary>Privacy to host with once the chosen map's scene has loaded.</summary>
+    public static int? PendingHost;
+    static readonly FarmMap[] fallbackMaps={ new(){ Name="Harvest Hollow", Scene="scenes/harvest.scene", Description="A lone farmhouse in the valley.", Icon="agriculture" } };
+    public FarmMap[] Maps => Rules?.Maps?.Length>0 ? Rules.Maps : fallbackMaps;
+    public int MapIndex => Math.Clamp(Save?.Map??0,0,Maps.Length-1);
+    public FarmMap SelectedMap => Maps[MapIndex];
+    static string SceneName(string path)
+    {
+        var name=(path??"").Replace('\\','/');
+        name=name.Substring(name.LastIndexOf('/')+1);
+        int dot=name.IndexOf('.');
+        return dot<0?name:name.Substring(0,dot);
+    }
+    public bool OnSelectedMap => string.Equals(SceneName(SelectedMap.Scene),Scene.Name,StringComparison.OrdinalIgnoreCase);
+    public void CycleMap(int step)
+    {
+        if(Phase!=Season.Menu || Save==null) return;
+        Save.Map=((MapIndex+step)%Maps.Length+Maps.Length)%Maps.Length;
+        Save.Store();
+    }
+    /// <summary>Menu entry point: loads the chosen map first if needed, then hosts.</summary>
+    public bool Play(int privacy)
+    {
+        if(Phase!=Season.Menu) return false;
+        if(!OnSelectedMap && !string.IsNullOrEmpty(SelectedMap.Scene))
+        {
+            PendingHost=privacy;
+            if(Game.ChangeScene(SelectedMap.Scene)) return true;
+            PendingHost=null;
+        }
+        Host(privacy);
+        return false;
+    }
+    /// <summary>Host gives up the current run: goes straight to the defeat screen.</summary>
+    public void Abandon()
+    {
+        if(!Networking.IsHost || !Active) return;
+        Finish(false);
     }
     public IEnumerable<string> Issues()
     {
@@ -75,6 +118,7 @@ public sealed class FarmMatch : Component
     {
         if(!Networking.IsHost || Phase!=Season.Menu || Issues().Any()) return;
         solo=privacy<0;
+        Difficulty=Math.Clamp(Save.Difficulty,0,Math.Min(Rules.Difficulties.Length-1,Save.Unlocked));
         Phase=Season.Lobby;
         if(!solo && !Networking.IsActive) Networking.CreateLobby(new LobbyConfig{MaxPlayers=8,Privacy=(LobbyPrivacy)privacy,Name=Rules.Title+" / "+Connection.Local.DisplayName,DestroyWhenHostLeaves=true});
     }
@@ -104,8 +148,9 @@ public sealed class FarmMatch : Component
     }
     public void SetDifficulty(int tier)
     {
-        if(!Networking.IsHost || Phase!=Season.Lobby || tier<0 || tier>Math.Min(4,Save.Unlocked)) return;
+        if(!Networking.IsHost || Phase!=Season.Lobby || tier<0 || tier>Math.Min(Rules.Difficulties.Length-1,Save.Unlocked)) return;
         Difficulty=tier;
+        Save.Difficulty=tier; Save.Store();
         foreach(var x in Team) x.Ready=false;
     }
     public void Cancel()

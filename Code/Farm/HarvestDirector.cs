@@ -72,7 +72,7 @@ public sealed class HarvestDirector
         int max=f.Night==1 && elapsed<f.Rules.Nights[0]*.5f?2:9;
         var available=Enumerable.Range(0,max).Where(i=>{
             var a=f.Rules.Aliens[i];
-            return a.Night<=f.Night+(f.Difficulty>2?1:0) && a.Cost<=f.Budget && (i<3 || f.Stress<.57f && f.Units.Count(u=>u.Kind=="Alien" && u.Type==i)<2);
+            return a.Night<=f.Night+(f.Difficulty>=2?1:0) && a.Cost<=f.Budget && (i<3 || f.Stress<.57f && f.Units.Count(u=>u.Kind=="Alien" && u.Type==i)<2);
         }).ToArray();
         if(available.Length==0)return;
         int id=available[Game.Random.Int(0,available.Length-1)];
@@ -83,7 +83,7 @@ public sealed class HarvestDirector
     void Weather()
     {
         if(elapsed>=eventEnd)f.EventName="";
-        if(elapsed>=eventAt && f.Pace!="Peak" && events<(f.Night>=3 || f.Difficulty>=3?2:1))
+        if(elapsed>=eventAt && f.Pace!="Peak" && events<(f.Night>=3 || f.Difficulty>=2?2:1))
         {
             var names=new[]{"Blackout","Thunderstorm","Flooding","Twister"}.Where(s=>!used.Contains(s) && (s!="Flooding" || f.All("Flood").Any())).ToArray();
             if(names.Length==0){used.Clear();return;}

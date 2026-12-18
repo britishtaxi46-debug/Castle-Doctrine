@@ -24,9 +24,18 @@
                     <div class="mast in1"><div class="word">FARM</div><div class="word gold">DEFENSE</div></div>
                     <div class="tagline in2">Three nights. One farm. Keep the lights on and the sky clear.</div>
 
-                    <button class="primary deploy in2" onclick=@(()=>f.Host(-1))>
+                    <div class="mapcard in2">
+                        <button class="arrow" onclick=@(()=>f.CycleMap(-1))><i>chevron_left</i></button>
+                        <div class="mapinfo">
+                            <div class="row"><i>@(f.SelectedMap.Icon??"map")</i><div class="mname">@f.SelectedMap.Name</div></div>
+                            <div class="dim">@f.SelectedMap.Description</div>
+                            @if(f.Maps.Length>1){<div class="dots">@foreach(var i in Enumerable.Range(0,f.Maps.Length)){<div class="dot @(i==f.MapIndex?"on":"")"></div>}</div>}
+                        </div>
+                        <button class="arrow" onclick=@(()=>f.CycleMap(1))><i>chevron_right</i></button>
+                    </div>
+                    <button class="primary deploy in2" onclick=@(()=>Start(-1))>
                         <i>play_arrow</i>
-                        <div class="label"><div class="big">PLAY SOLO</div><div class="sub">@((f.Endless?"Never-Ending Harvest":"Three Nights")+"  ·  "+f.Tier.Name)</div></div>
+                        <div class="label"><div class="big">PLAY SOLO</div><div class="sub">@($"{f.SelectedMap.Name}  ·  {r.Difficulties[Math.Clamp(s.Difficulty,0,r.Difficulties.Length-1)].Name}")</div></div>
                         <i class="chev">chevron_right</i>
                     </button>
                     <button class="primary coop in3" onclick=@Coop>
@@ -74,8 +83,12 @@
         <button class="setting" onclick=@(()=>Setting(2))><i>panorama_wide_angle</i><div class="grow">Field of view</div><div class="value">@s.Fov</div></button>
         <button class="setting" onclick=@(()=>Setting(3))><i>mouse</i><div class="grow">Sensitivity</div><div class="value">@s.Sensitivity.ToString("0.00")</div></button>
         <button class="setting" onclick=@(()=>Setting(4))><i>flare</i><div class="grow">Muzzle flash and tracers</div><div class="value">@(s.Flash?"On":"Off")</div></button>
+                        <button class="setting" onclick=@(()=>Setting(5))><i>music_note</i><div class="grow">Music volume</div><div class="value">@($"{(int)MathF.Round(s.Music*100)}%")</div></button>
     </div>
-                        <button class="ghost danger" onclick=@(()=>Game.Close())><i>logout</i>Leave game</button>
+                        <div class="row">
+                            @if(Networking.IsHost){<button class="ghost danger" onclick=@(()=>Abandon(p))><i>flag</i>Abandon run</button>}
+                            <button class="ghost danger" onclick=@(()=>Game.Close())><i>logout</i>Quit game</button>
+                        </div>
                     }
                     else if (f.Phase==Season.Menu)
                     {
@@ -83,9 +96,9 @@
                         {
                             <div class="section">HOST A FARM</div>
                             <div class="grid3">
-                                <button class="card action" onclick=@(()=>f.Host(2))><i>group</i><div class="cname">Friends</div><div class="dim">Steam friends can join</div></button>
-                                <button class="card action" onclick=@(()=>f.Host(0))><i>public</i><div class="cname">Public</div><div class="dim">Anyone can join</div></button>
-                                <button class="card action" onclick=@(()=>f.Host(1))><i>lock</i><div class="cname">Invite only</div><div class="dim">Overlay invites</div></button>
+                                <button class="card action" onclick=@(()=>Start(2))><i>group</i><div class="cname">Friends</div><div class="dim">Steam friends can join</div></button>
+                                <button class="card action" onclick=@(()=>Start(0))><i>public</i><div class="cname">Public</div><div class="dim">Anyone can join</div></button>
+                                <button class="card action" onclick=@(()=>Start(1))><i>lock</i><div class="cname">Invite only</div><div class="dim">Overlay invites</div></button>
                             </div>
                             <div class="section">JOIN A FARM</div>
                             <div class="row">
@@ -185,7 +198,7 @@
                                 <div class="card stat"><i>paid</i><div class="pnum">@s.Coins</div><div class="dim">COINS</div></div>
                             </div>
                             <div class="section">DIFFICULTIES</div>
-                            @foreach(var i in Enumerable.Range(0,5))
+                            @foreach(var i in Enumerable.Range(0,r.Difficulties.Length))
                             {
                                 bool open=i<=s.Unlocked;
                                 <div class="listrow @(open?"":"locked")"><i>@(open?"lock_open":"lock")</i><div class="grow">@r.Difficulties[i].Name</div><div class="dim">@($"×{r.Difficulties[i].Reward:0.##} rewards  ·  best endless night {s.Best[i]}")</div></div>
@@ -199,6 +212,7 @@
         <button class="setting" onclick=@(()=>Setting(2))><i>panorama_wide_angle</i><div class="grow">Field of view</div><div class="value">@s.Fov</div></button>
         <button class="setting" onclick=@(()=>Setting(3))><i>mouse</i><div class="grow">Sensitivity</div><div class="value">@s.Sensitivity.ToString("0.00")</div></button>
         <button class="setting" onclick=@(()=>Setting(4))><i>flare</i><div class="grow">Muzzle flash and tracers</div><div class="value">@(s.Flash?"On":"Off")</div></button>
+                        <button class="setting" onclick=@(()=>Setting(5))><i>music_note</i><div class="grow">Music volume</div><div class="value">@($"{(int)MathF.Round(s.Music*100)}%")</div></button>
     </div>
                         }
                         else if(tab=="How to play")
@@ -230,12 +244,18 @@
                                 <button class="tabbtn @(!f.Endless?"selected":"")" onclick=@(()=>SetMode(false))><i>nights_stay</i>Three Nights</button>
                                 <button class="tabbtn @(f.Endless?"selected":"") @(s.Wins>0?"":"locked")" onclick=@(()=>SetMode(true))><i>all_inclusive</i>Never-Ending</button>
                             </div>
+                            <div class="section">MAP</div>
+                            <div class="listrow"><i>@(f.SelectedMap.Icon??"map")</i><div class="grow">@f.SelectedMap.Name</div><div class="dim">@f.SelectedMap.Description</div></div>
                             <div class="section">DIFFICULTY</div>
-                            <div class="row">
-                                @foreach(var i in Enumerable.Range(0,5))
+                            <div class="diffs">
+                                @foreach(var i in Enumerable.Range(0,r.Difficulties.Length))
                                 {
                                     bool open=i<=s.Unlocked;
-                                    <button class="tabbtn @(f.Difficulty==i?"selected":"") @(open?"":"locked")" onclick=@(()=>f.SetDifficulty(i))>@r.Difficulties[i].Name</button>
+                                    <button class="card diff @("d"+i) @(f.Difficulty==i?"selected":"") @(open?"":"locked")" onclick=@(()=>f.SetDifficulty(i))>
+                                        <div class="row between"><i>@DiffIcon(i)</i>@if(!open){<i class="small">lock</i>}</div>
+                                        <div class="cname">@r.Difficulties[i].Name</div>
+                                        <div class="dim">@(open?DiffBlurb(i):"Win on "+r.Difficulties[Math.Max(0,i-1)].Name+" to unlock")</div>
+                                    </button>
                                 }
                             </div>
                             <div class="dim">@($"Enemy damage ×{f.Tier.Damage:0.##}  ·  health ×{f.Tier.Health:0.##}  ·  rewards ×{f.Tier.Reward:0.##}")</div>
@@ -318,6 +338,7 @@
                 <i>@(f.Fighting?"dark_mode":"light_mode")</i>
                 <div class="pname">@PhaseName(f)</div>
                 <div class="clock">@Timer(f.Clock)</div>
+                @if(f.Fighting){<div class="foes"><i>pest_control</i>@f.Units.Count(u=>u.Kind=="Alien")</div>}
             </div>
             <div class="objective">@Objective(f)</div>
             @if(!string.IsNullOrEmpty(f.Warning) || !string.IsNullOrEmpty(f.EventName))
@@ -436,6 +457,10 @@
             </div>
         </div>
     }
+    @if(loading!=null)
+    {
+        <div class="loading"><div class="spinner"></div><div class="ltitle">@loading</div><div class="dim">Loading map…</div></div>
+    }
 }
 </root>
 
@@ -472,6 +497,7 @@
             OnPhase(f,lastPhase,f.Phase);
             lastPhase=f.Phase;
         }
+        Music(f);
         if(!f.Active || p==null){lastHp=-1;return;}
         if(lastHp>=0 && p.Hp<lastHp){hurtUntil=Time.Now+.35f;Play("hurt");}
         lastHp=p.Hp;
@@ -487,6 +513,43 @@
         if(f.EventName!=lastEvent){if(!string.IsNullOrEmpty(f.EventName)){Play("warning");Banner("WEATHER EVENT",f.EventName.ToUpperInvariant(),EventHint(f.EventName),2.6f);}lastEvent=f.EventName;}
         if(f.Night!=lastNight && f.Phase==Season.Prep && lastNight>0){Banner("DAWN",$"NIGHT {lastNight} SURVIVED","Rebuild before dark",3);Play("dawn");}
         lastNight=f.Night;
+    }
+    // --- music & ambience (free s&box cloud packages) ---
+    readonly Dictionary<string,SoundHandle> music=new();
+    SoundEvent menuTrack,prepTrack,nightTrack,droneTrack;
+    void Music(FarmMatch f)
+    {
+        menuTrack??=Cloud.SoundEvent("projectwolves.mainmenuloop1");
+        prepTrack??=Cloud.SoundEvent("subzerostudios.windoutdoors");
+        nightTrack??=Cloud.SoundEvent("carsonk.mus_night_time_walk");
+        droneTrack??=Cloud.SoundEvent("notpointless.ambvoiddeepdrone");
+        float v=Math.Clamp(f.Save.Music,0,1);
+        bool menu=!f.Active, night=f.Fighting;
+        Track("menu",menuTrack,menu?.5f*v:0);
+        Track("prep",prepTrack,!menu && !night?.45f*v:0);
+        Track("night",nightTrack,night?.4f*v:0);
+        Track("drone",droneTrack,night || f.Phase==Season.Lost?.3f*v:0);
+    }
+    void Track(string key,SoundEvent evt,float target)
+    {
+        music.TryGetValue(key,out var h);
+        bool alive=h!=null && h.IsValid() && h.IsPlaying;
+        if(target>.001f && !alive && evt!=null)
+        {
+            h=Sound.Play(evt);
+            if(h==null) return;
+            h.ListenLocal=true; h.Position=Vector3.Zero; h.Volume=alive?h.Volume:0;
+            music[key]=h; alive=true;
+        }
+        if(!alive) return;
+        h.Volume+=Math.Clamp(target-h.Volume,-Time.Delta*.5f,Time.Delta*.5f);
+        if(target<=.001f && h.Volume<=.01f){h.Stop();music.Remove(key);}
+    }
+    protected override void OnDestroy()
+    {
+        foreach(var h in music.Values) if(h.IsValid()) h.Stop();
+        music.Clear();
+        base.OnDestroy();
     }
     void Gain(ref int last,int now,string icon,string label,bool knockOnSpend)
     {
@@ -514,6 +577,16 @@
     static string EventHint(string e)=>e switch{"Blackout"=>"Restore power at the generator","Thunderstorm"=>"Keep moving — lightning targets farmers","Flooding"=>"The low field is slowing you down","Twister"=>"Stay clear of the funnel",_=>""};
 
     // --- formatting helpers ---
+    string loading;
+    void Start(int privacy)
+    {
+        var f=F;
+        var name=f.SelectedMap.Name.ToUpperInvariant();
+        if(f.Play(privacy)) loading=name;
+    }
+    static string DiffIcon(int i)=>i switch{0=>"sentiment_satisfied",1=>"local_fire_department",2=>"whatshot",_=>"skull"};
+    static string DiffBlurb(int i)=>i switch{0=>"The intended experience.",1=>"Tougher aliens, better pay.",2=>"Elite waves arrive a night early.",_=>"Everything wants you dead."};
+    void Abandon(Farmer p){F.Abandon();if(p!=null)p.Paused=false;}
     void Home(){tab="Play";confirm=false;}
     void Coop()=>tab="Co-op";
     void Open(string item){tab=item;confirm=false;}
@@ -531,7 +604,8 @@
     }
     string XpMeter(FarmProfile s,int j){var x=Xp(s,j);return Meter(x.into,x.need);}
     string XpText(FarmProfile s,int j){var x=Xp(s,j);return s.Level(j)>=30?"MAX LEVEL":$"{x.into} / {x.need} XP";}
-    string PhaseName(FarmMatch f)=>f.Phase switch{Season.Prep=>$"NIGHT {f.Night} · PREP",Season.Night=>$"NIGHT {f.Night}",Season.Shields=>"SHIELD PODS",Season.Hull=>"HULL",Season.Core=>"CORE",_=>f.Phase.ToString().ToUpperInvariant()};
+    string NightOf(FarmMatch f)=>f.Endless?$"NIGHT {f.Night}":$"NIGHT {f.Night}/3";
+    string PhaseName(FarmMatch f)=>f.Phase switch{Season.Prep=>NightOf(f)+" · PREP",Season.Night=>NightOf(f),Season.Shields=>"SHIELD PODS",Season.Hull=>"HULL",Season.Core=>"CORE",_=>f.Phase.ToString().ToUpperInvariant()};
     string PageTitle(FarmMatch f)=>f.Active?"Field radio":f.Phase switch{
         Season.Menu=>tab,Season.Won=>"Harvest saved!",Season.Lost=>"Farm overrun",Season.Planning=>"Plan your defense",_=>"Mission briefing"};
     string PageSub(FarmMatch f)=>f.Active?"Adjust settings or head back out.":f.Phase switch{
@@ -611,6 +685,7 @@
             case 2:s.Fov=s.Fov>=110?70:s.Fov+5;break;
             case 3:s.Sensitivity=s.Sensitivity>=2?.5f:s.Sensitivity+.25f;break;
             case 4:s.Flash=!s.Flash;break;
+            case 5:s.Music=s.Music>=.99f?0:MathF.Min(1,s.Music+.2f);break;
         }
         s.Store();
     }

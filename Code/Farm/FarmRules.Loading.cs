@@ -5,7 +5,7 @@ public sealed partial class FarmRules
     public bool CanPlay() => !string.IsNullOrWhiteSpace(Title)
         && Jobs?.Length==5 && Guns?.Length>=15 && Guns.All(g=>g!=null)
         && Aliens?.Length>=10 && Aliens.All(a=>a!=null)
-        && Difficulties?.Length==5 && Difficulties.All(d=>d!=null)
+        && Difficulties?.Length==4 && Difficulties.All(d=>d!=null)
         && Plans?.Length>=11 && Plans.All(p=>p!=null)
         && Nights?.Length>=3 && Prep?.Length>=3 && Rewards?.Length>=4
         && !string.IsNullOrEmpty(Box) && !string.IsNullOrEmpty(Orb);
@@ -88,11 +88,11 @@ public sealed partial class FarmRules
             new() { Name = "Shieldbearer", Health = 450, Damage = 12, Speed = 68, Cost = 14, Night = 2 },
             new() { Name = "Saboteur", Health = 180, Damage = 28, Speed = 146, Cost = 9, Night = 2 },
             new() { Name = "Brute", Health = 3000, Damage = 44, Speed = 78, Cost = 42, Night = 2 }],
-        Difficulties = [new() { Name = "Greenhorn", Budget = 0.7f, Damage = 0.6f, Health = 0.85f, Reward = 0.75f },
-            new() { Name = "Farmhand", Budget = 1, Damage = 1, Health = 1, Reward = 1 },
-            new() { Name = "Rancher", Budget = 1.3f, Damage = 1.35f, Health = 1.15f, Reward = 1.5f },
-            new() { Name = "Nightmare", Budget = 1.6f, Damage = 1.75f, Health = 1.3f, Reward = 2.25f },
-            new() { Name = "Scorched Earth", Budget = 2, Damage = 2.25f, Health = 1.5f, Reward = 3.5f }],
+        Difficulties = [new() { Name = "Normal", Budget = 1, Damage = 1, Health = 1, Reward = 1 },
+            new() { Name = "Hard", Budget = 1.3f, Damage = 1.35f, Health = 1.15f, Reward = 1.5f },
+            new() { Name = "Very Hard", Budget = 1.6f, Damage = 1.75f, Health = 1.3f, Reward = 2.25f },
+            new() { Name = "Impossible", Budget = 2, Damage = 2.25f, Health = 1.5f, Reward = 3.5f }],
+        Maps = [new() { Name = "Harvest Hollow", Scene = "scenes/harvest.scene", Description = "A lone farmhouse in the valley, fenced fields on every side.", Icon = "agriculture" }],
         Plans = [new() { Name = "Crop harvester", Price = 100, Points = 2 },
             new() { Name = "Lumber delivery", Price = 75, Points = 1 },
             new() { Name = "Trap crate", Price = 80, Points = 1 },

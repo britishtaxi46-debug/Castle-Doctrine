@@ -12,6 +12,8 @@ public sealed partial class FarmRules : GameResource
     [Property] public Species[] Aliens { get; set; }
     [Property] public Tier[] Difficulties { get; set; }
     [Property] public Plan[] Plans { get; set; }
+    /// <summary>Playable maps. Each scene needs its own FarmMatch and full marker set (see FarmMatch.Issues).</summary>
+    [Property] public FarmMap[] Maps { get; set; }
     [Property] public string[] Jobs { get; set; }
     [Property] public int[] Rewards { get; set; }
     [Property] public int[] Prep { get; set; }
@@ -59,6 +61,14 @@ public class Tier
     [Property] public float Damage { get; set; }
     [Property] public float Health { get; set; }
     [Property] public float Reward { get; set; }
+}
+public class FarmMap
+{
+    [Property] public string Name { get; set; }
+    [Property, ResourceType("scene")] public string Scene { get; set; }
+    [Property, TextArea] public string Description { get; set; }
+    /// <summary>Material icon name shown on the map card.</summary>
+    [Property] public string Icon { get; set; } = "map";
 }
 public class Plan
 {

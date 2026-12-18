@@ -117,7 +117,7 @@ public sealed partial class Farmer : Component
         int delta=Math.Max(0,total-s.Paid);
         s.Paid+=delta;s.Coins+=delta;s.XP[Job]+=2*delta;
         s.Highest=Math.Max(s.Highest,s.Level(Job));
-        if(win && !s.Won){s.Won=true;s.Wins++;s.Unlocked=Math.Min(4,Math.Max(s.Unlocked,Farm.Difficulty+1));}
+        if(win && !s.Won){s.Won=true;s.Wins++;s.Unlocked=Math.Min(Farm.Rules.Difficulties.Length-1,Math.Max(s.Unlocked,Farm.Difficulty+1));}
         if(Farm.Endless) s.Best[Farm.Difficulty]=Math.Max(s.Best[Farm.Difficulty],night);
         s.Store();
     }
