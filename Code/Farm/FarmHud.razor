@@ -15,242 +15,424 @@
     var p=f.Local;
     @if (!f.Active || p?.Paused==true)
     {
-        <div class="shade">
-            <div class="sheet">
-                <div class="eyebrow">COUNTY 07  /  EMERGENCY BROADCAST</div>
-                <div class="title">@(f.Active?"Field radio":f.Phase==Season.Menu?r.Title:f.Phase==Season.Won?"Harvest saved":f.Phase==Season.Lost?"Farm overrun":f.Phase==Season.Planning?"Plot your defense":"The farmhouse")</div>
-                <div class="strip">@($"{r.Jobs[s.Job]}  /  LV {s.Level(s.Job)}   •   {s.Coins} coins   •   {r.Guns[s.Kit[0]].Name}")</div>
-                @if (f.Active)
-                {
-                    <button class="hot" onclick=@(()=>p.Paused=false)>Back to the field</button>
-                    <div class="note">The invasion continues while this radio is open.</div>
-                    <button onclick=@(()=>Game.Close())>Leave game</button>
-                }
-                else if (f.Phase==Season.Menu)
-                {
-                    <div class="row">
+        var home=f.Phase==Season.Menu && tab=="Play";
+        <div class="shade @(home?"home":"page")">
+            @if(home)
+            {
+                <div class="hero">
+                    <div class="badge in1"><div class="light"></div>COUNTY 07  ·  NIGHT WATCH</div>
+                    <div class="mast in1"><div class="word">FARM</div><div class="word gold">DEFENSE</div></div>
+                    <div class="tagline in2">Three nights. One farm. Keep the lights on and the sky clear.</div>
+
+                    <button class="primary deploy in2" onclick=@(()=>f.Host(-1))>
+                        <i>play_arrow</i>
+                        <div class="label"><div class="big">PLAY SOLO</div><div class="sub">@((f.Endless?"Never-Ending Harvest":"Three Nights")+"  ·  "+f.Tier.Name)</div></div>
+                        <i class="chev">chevron_right</i>
+                    </button>
+                    <button class="primary coop in3" onclick=@Coop>
+                        <i>groups</i>
+                        <div class="label"><div class="big">PLAY CO-OP</div><div class="sub">Host or join  ·  2–8 farmers</div></div>
+                        <i class="chev">chevron_right</i>
+                    </button>
+
+                    <div class="nav in3">
                         @foreach(var item in tabs)
                         {
-                            <button class="@(tab==item?"hot":"")" onclick=@(()=>tab=item)>@item</button>
+                            <button class="navitem" onclick=@(()=>Open(item))><i>@TabIcon(item)</i><div class="grow">@item</div><i class="chev">chevron_right</i></button>
                         }
                     </div>
-                    @if (tab=="Play")
+
+                    <div class="profile in4">
+                        <div class="avatar"><i>@JobIcon(s.Job)</i></div>
+                        <div class="grow col">
+                            <div class="row between"><div class="pname">@r.Jobs[s.Job]</div><div class="plevel">LEVEL @s.Level(s.Job)</div></div>
+                            <div class="xpbar"><div class="xpfill" style="@XpMeter(s,s.Job)"></div></div>
+                            <div class="row between"><div class="dim">@XpText(s,s.Job)</div><div class="coins"><i>paid</i>@s.Coins</div></div>
+                        </div>
+                    </div>
+                    <button class="quit in4" onclick=@(()=>Game.Close())><i>logout</i>Quit game</button>
+                </div>
+            }
+            else
+            {
+                <div class="sheet">
+                    <div class="head">
+                        @if(f.Phase==Season.Menu){<button class="back" onclick=@Home><i>arrow_back</i>MENU</button>}
+                        <div class="grow"></div>
+                        <div class="chip"><i>@JobIcon(s.Job)</i>@($"{r.Jobs[s.Job]}  ·  LV {s.Level(s.Job)}")</div>
+                        <div class="chip gold"><i>paid</i>@s.Coins</div>
+                    </div>
+                    <div class="title">@PageTitle(f)</div>
+                    <div class="subtitle">@PageSub(f)</div>
+
+                    @if (f.Active)
                     {
-                        <div class="heading">Three nights. One last stand.</div>
-                        <div class="note">Scavenge in daylight. Board up before dusk. Shoot out the engines. Watch your fire around the crew.</div>
-                        <button class="hot" onclick=@(()=>f.Host(-1))>Solo  /  start a run</button>
-                        <div class="row">
-                            <button onclick=@(()=>f.Host(2))>Host friends</button>
-                            <button onclick=@(()=>f.Host(0))>Public</button>
-                            <button onclick=@(()=>f.Host(1))>Invite only</button>
-                        </div>
-                        <div class="row">
-                            <button onclick=@(()=>Browse(false,false))>Find games</button>
-                            <button onclick=@(()=>Browse(true,false))>Friends</button>
-                            <button onclick=@(()=>Browse(false,true))>Quick join</button>
-                        </div>
-                        <div class="note">@status</div>
-                        @foreach(var server in servers)
-                        {
-                            <button onclick=@(()=>Networking.Connect(server.LobbyId.ToString()))>@server.Name   @server.Members / @server.MaxMembers</button>
-                        }
-                        <button onclick=@(()=>Game.Close())>Quit</button>
+                        <button class="primary deploy" onclick=@(()=>p.Paused=false)><i>play_arrow</i><div class="label"><div class="big">BACK TO THE FIELD</div><div class="sub">The invasion continues while the radio is open</div></div></button>
+                        <div class="settings">
+        <button class="setting" onclick=@(()=>Setting(0))><i>videocam</i><div class="grow">Default camera</div><div class="value">@(s.Third?"Third person":"First person")</div></button>
+        <button class="setting" onclick=@(()=>Setting(1))><i>switch_left</i><div class="grow">Shoulder</div><div class="value">@(s.Left?"Left":"Right")</div></button>
+        <button class="setting" onclick=@(()=>Setting(2))><i>panorama_wide_angle</i><div class="grow">Field of view</div><div class="value">@s.Fov</div></button>
+        <button class="setting" onclick=@(()=>Setting(3))><i>mouse</i><div class="grow">Sensitivity</div><div class="value">@s.Sensitivity.ToString("0.00")</div></button>
+        <button class="setting" onclick=@(()=>Setting(4))><i>flare</i><div class="grow">Muzzle flash and tracers</div><div class="value">@(s.Flash?"On":"Off")</div></button>
+    </div>
+                        <button class="ghost danger" onclick=@(()=>Game.Close())><i>logout</i>Leave game</button>
                     }
-                    else if(tab=="Farmer")
+                    else if (f.Phase==Season.Menu)
                     {
-                        <div class="row">
-                            @foreach(var j in Enumerable.Range(0,5))
-                            {
-                                <button class="@(j==s.Job?"hot":"")" onclick=@(()=>Pick(j))>@r.Jobs[j]</button>
-                            }
-                        </div>
-                        <div class="heading">@abilities[s.Job]</div>
-                        <div class="note">@s.XP[s.Job] class XP   •   @s.Free skill points   •   Prestige @s.Prestige[s.Job]</div>
-                        @foreach(var i in Enumerable.Range(0,3))
+                        @if(tab=="Co-op")
                         {
-                            var rank=s.Skills[s.Job*3+i];
-                            <button onclick=@(()=>Learn(i))>@branches[s.Job*3+i]   @rank / 5   @(rank==5?"MAX":"+"+(rank+1)+" pts")</button>
+                            <div class="section">HOST A FARM</div>
+                            <div class="grid3">
+                                <button class="card action" onclick=@(()=>f.Host(2))><i>group</i><div class="cname">Friends</div><div class="dim">Steam friends can join</div></button>
+                                <button class="card action" onclick=@(()=>f.Host(0))><i>public</i><div class="cname">Public</div><div class="dim">Anyone can join</div></button>
+                                <button class="card action" onclick=@(()=>f.Host(1))><i>lock</i><div class="cname">Invite only</div><div class="dim">Overlay invites</div></button>
+                            </div>
+                            <div class="section">JOIN A FARM</div>
+                            <div class="row">
+                                <button class="pill" onclick=@(()=>Browse(false,true))><i>bolt</i>Quick join</button>
+                                <button class="pill" onclick=@(()=>Browse(false,false))><i>search</i>Browse</button>
+                                <button class="pill" onclick=@(()=>Browse(true,false))><i>person_search</i>Friends</button>
+                            </div>
+                            @if(!string.IsNullOrEmpty(status)){<div class="status">@status</div>}
+                            <div class="list">
+                                @foreach(var server in servers)
+                                {
+                                    <button class="listrow" onclick=@(()=>Networking.Connect(server.LobbyId.ToString()))><i>agriculture</i><div class="grow">@server.Name</div><div class="dim">@($"{server.Members} / {server.MaxMembers}")</div><i class="chev">login</i></button>
+                                }
+                            </div>
                         }
-                        <button onclick=@Respec>Reset skill points for free</button>
-                        @if(s.Level(s.Job)==30 && s.Prestige[s.Job]<10)
+                        else if(tab=="Farmer")
                         {
-                            <div class="note">Prestige resets this class to level 1 and clears its skills. Keep coins, gear and other classes.</div>
-                            <button onclick=@Prestige>@(confirm?"Confirm reset":"Prestige")</button>
-                        }
-                    }
-                    else if(tab=="Armory")
-                    {
-                        <div class="row">
+                            <div class="grid5">
+                                @foreach(var j in Enumerable.Range(0,5))
+                                {
+                                    <button class="card job @(j==s.Job?"selected":"")" onclick=@(()=>Pick(j))>
+                                        <i class="jobicon">@JobIcon(j)</i>
+                                        <div class="cname">@r.Jobs[j]</div>
+                                        <div class="dim">@($"LV {s.Level(j)}"+(s.Prestige[j]>0?$"  ·  P{s.Prestige[j]}":""))</div>
+                                    </button>
+                                }
+                            </div>
+                            <div class="feature">
+                                <i class="big">@JobIcon(s.Job)</i>
+                                <div class="col grow">
+                                    <div class="fname">@r.Jobs[s.Job]</div>
+                                    <div class="dim">@($"Ability (4): {abilities[s.Job]}")</div>
+                                    <div class="xpbar"><div class="xpfill" style="@XpMeter(s,s.Job)"></div></div>
+                                    <div class="dim">@XpText(s,s.Job)</div>
+                                </div>
+                                <div class="points"><div class="pnum">@s.Free</div><div class="dim">SKILL PTS</div></div>
+                            </div>
                             @foreach(var i in Enumerable.Range(0,3))
                             {
-                                <button class="@(s.Slot==i?"hot":"")" onclick=@(()=>Preset(i))>Kit @(i+1)</button>
+                                var rank=s.Skills[s.Job*3+i];
+                                var parts=branches[s.Job*3+i].Split(" • ");
+                                <div class="skill">
+                                    <div class="col grow"><div class="sname">@parts[0]</div><div class="dim">@($"{parts[1]} per rank")</div></div>
+                                    <div class="pips">
+                                        @foreach(var k in Enumerable.Range(0,5)){<div class="pip @(k<rank?"on":"")"></div>}
+                                    </div>
+                                    <button class="pill @(rank<5 && s.Free>rank?"hot":"off")" onclick=@(()=>Learn(i))>@(rank==5?"MAX":"+  "+(rank+1)+" PT")</button>
+                                </div>
                             }
-                        </div>
-                        <div class="note">@r.Guns[s.Kit[0]].Name  /  @r.Guns[s.Kit[1]].Name  /  @r.Guns[s.Kit[2]].Name</div>
-                        @if(s.Mods[s.Kit[0]]<4)
-                        {
-                            <button onclick=@Mod>Upgrade primary • @mods[s.Mods[s.Kit[0]]] • 250 coins</button>
+                            <div class="row">
+                                <button class="ghost" onclick=@Respec><i>restart_alt</i>Reset skill points</button>
+                                @if(s.Level(s.Job)==30 && s.Prestige[s.Job]<10)
+                                {
+                                    <button class="ghost danger" onclick=@Prestige><i>military_tech</i>@(confirm?"Confirm prestige reset":"Prestige")</button>
+                                }
+                            </div>
                         }
-                        <div class="row">
-                            @foreach(var id in Enumerable.Range(0,r.Guns.Length))
+                        else if(tab=="Armory")
+                        {
+                            <div class="row">
+                                @foreach(var i in Enumerable.Range(0,3))
+                                {
+                                    <button class="tabbtn @(s.Slot==i?"selected":"")" onclick=@(()=>Preset(i))>@($"KIT {i+1}")</button>
+                                }
+                            </div>
+                            <div class="grid3">
+                                @foreach(var slot in Enumerable.Range(0,3))
+                                {
+                                    var g=r.Guns[s.Kit[slot]];
+                                    <div class="card loadout"><div class="dim">@slotNames[slot]</div><div class="cname">@g.Name</div><div class="stat">@($"{g.Damage*g.Pellets} DMG  ·  "+(g.Slot==2 && g.Mag<=1?"∞":g.Mag+" RDS"))</div></div>
+                                }
+                            </div>
+                            @if(s.Mods[s.Kit[0]]<4)
                             {
-                                var g=r.Guns[id];
-                                <button class="gun @(s.Kit.Contains(id)?"hot":"")" onclick=@(()=>s.Buy(r,id))>@g.Name • @(s.Owned.Contains(id)?"Equip":"L"+g.Level+" / "+g.Price)</button>
+                                <button class="pill wide @(s.Coins>=250?"hot":"off")" onclick=@Mod><i>upgrade</i><div class="grow">@($"Upgrade primary — {mods[s.Mods[s.Kit[0]]]}")</div><i>paid</i><div>250</div></button>
                             }
-                        </div>
-                    }
-                    else if(tab=="Progress")
-                    {
-                        <div class="heading">@s.Wins campaigns won</div>
-                        @foreach(var i in Enumerable.Range(0,5))
-                        {
-                            <div class="note">@r.Difficulties[i].Name  /  @(i<=s.Unlocked?"Unlocked":"Locked")  /  Best Endless wave @s.Best[i]</div>
+                            else{<div class="status">Primary fully upgraded.</div>}
+                            <div class="section">ALL WEAPONS</div>
+                            <div class="grid3">
+                                @foreach(var id in Enumerable.Range(0,r.Guns.Length))
+                                {
+                                    var g=r.Guns[id];
+                                    bool owned=s.Owned.Contains(id), equipped=s.Kit.Contains(id), locked=!owned && s.Highest<g.Level;
+                                    <button class="card gun @(equipped?"selected":"") @(locked?"locked":"")" onclick=@(()=>Buy(id))>
+                                        <div class="row between"><div class="dim">@slotNames[g.Slot]</div>@if(locked){<i class="small">lock</i>}</div>
+                                        <div class="cname">@g.Name</div>
+                                        <div class="price">@(equipped?"EQUIPPED":owned?"EQUIP":locked?"REQ. LEVEL "+g.Level:g.Price+" COINS")</div>
+                                    </button>
+                                }
+                            </div>
                         }
-                    }
-                    else if(tab=="Settings")
-                    {
-                        <button onclick=@(()=>Setting(0))>Default camera  /  @(s.Third?"Third person":"First person")</button>
-                        <button onclick=@(()=>Setting(1))>Shoulder  /  @(s.Left?"Left":"Right")</button>
-                        <button onclick=@(()=>Setting(2))>Field of view  /  @s.Fov</button>
-                        <button onclick=@(()=>Setting(3))>Sensitivity  /  @s.Sensitivity</button>
-                        <button onclick=@(()=>Setting(4))>Muzzle flash and tracers  /  @(s.Flash?"On":"Off")</button>
-                    }
-                    else if(tab=="Guide")
-                    {
-                        <div class="heading">Before the sun goes down</div>
-                        <div class="note">Pick up gold crates with E. Hold E near openings for boards, damaged walls for repairs or a fallen farmer for a revive. Use the generator to end a blackout.</div>
-                        <div class="note">1–3 weapons • R reload • G dynamite • 4 ability • 5 trap at a marked site • 6 ping • 0 vote for night</div>
-                        <div class="note">C camera • F shoulder • Q radio • Tab Director • Shift sprint • Ctrl crouch • Space jump</div>
-                        <div class="note">Keep clear of firing lanes. Hold E by a flak gun while aiming at the ship. Destroy all three pods, the hull and the core.</div>
+                        else if(tab=="Progress")
+                        {
+                            <div class="grid3">
+                                <div class="card stat"><i>emoji_events</i><div class="pnum">@s.Wins</div><div class="dim">CAMPAIGNS WON</div></div>
+                                <div class="card stat"><i>trending_up</i><div class="pnum">@s.Highest</div><div class="dim">HIGHEST LEVEL</div></div>
+                                <div class="card stat"><i>paid</i><div class="pnum">@s.Coins</div><div class="dim">COINS</div></div>
+                            </div>
+                            <div class="section">DIFFICULTIES</div>
+                            @foreach(var i in Enumerable.Range(0,5))
+                            {
+                                bool open=i<=s.Unlocked;
+                                <div class="listrow @(open?"":"locked")"><i>@(open?"lock_open":"lock")</i><div class="grow">@r.Difficulties[i].Name</div><div class="dim">@($"×{r.Difficulties[i].Reward:0.##} rewards  ·  best endless night {s.Best[i]}")</div></div>
+                            }
+                        }
+                        else if(tab=="Settings")
+                        {
+                            <div class="settings">
+        <button class="setting" onclick=@(()=>Setting(0))><i>videocam</i><div class="grow">Default camera</div><div class="value">@(s.Third?"Third person":"First person")</div></button>
+        <button class="setting" onclick=@(()=>Setting(1))><i>switch_left</i><div class="grow">Shoulder</div><div class="value">@(s.Left?"Left":"Right")</div></button>
+        <button class="setting" onclick=@(()=>Setting(2))><i>panorama_wide_angle</i><div class="grow">Field of view</div><div class="value">@s.Fov</div></button>
+        <button class="setting" onclick=@(()=>Setting(3))><i>mouse</i><div class="grow">Sensitivity</div><div class="value">@s.Sensitivity.ToString("0.00")</div></button>
+        <button class="setting" onclick=@(()=>Setting(4))><i>flare</i><div class="grow">Muzzle flash and tracers</div><div class="value">@(s.Flash?"On":"Off")</div></button>
+    </div>
+                        }
+                        else if(tab=="How to play")
+                        {
+                            <div class="howto">
+                                <div class="card step"><div class="num">1</div><div class="cname">Prepare by day</div><div class="dim">Grab supply crates with E. Board up doors and windows, repair walls, and place traps at marked sites.</div></div>
+                                <div class="card step"><div class="num">2</div><div class="cname">Survive the night</div><div class="dim">Aliens attack from every side. Keep the generator running and revive fallen farmers.</div></div>
+                                <div class="card step"><div class="num">3</div><div class="cname">Take down the ship</div><div class="dim">After night three, destroy the shield pods, then man the flak gun to break the hull and core.</div></div>
+                            </div>
+                            <div class="section">CONTROLS</div>
+                            <div class="keys">
+                                @foreach(var k in keys)
+                                {
+                                    <div class="keyrow"><div class="key">@k.Item1</div><div class="dim">@k.Item2</div></div>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="card wide"><div class="cname">SharedProject</div><div class="dim">Original farm layout, creatures, equipment and sounds. Engine, Citizen, Flatgrass and development assets by Facepunch.</div></div>
+                        }
                     }
                     else
                     {
-                        <div class="heading">Field credits</div>
-                        <div class="note">SharedProject  /  Original farm layout, creatures and equipment. Engine, Human, Flatgrass and development assets by Facepunch.</div>
-                    }
-                }
-                else
-                {
-                    @if(f.Phase==Season.Lobby)
-                    {
-                        <div class="heading">@(f.Endless?"Never-Ending Harvest":"Three Nights")  /  @f.Tier.Name</div>
-                        @if(Networking.IsHost)
+                        @if(f.Phase==Season.Lobby)
                         {
+                            <div class="section">MODE</div>
                             <div class="row">
-                                <button onclick=@Difficulty>Change difficulty</button>
-                                @if(s.Wins>0){<button onclick=@Mode>Switch mode</button>}
+                                <button class="tabbtn @(!f.Endless?"selected":"")" onclick=@(()=>SetMode(false))><i>nights_stay</i>Three Nights</button>
+                                <button class="tabbtn @(f.Endless?"selected":"") @(s.Wins>0?"":"locked")" onclick=@(()=>SetMode(true))><i>all_inclusive</i>Never-Ending</button>
                             </div>
+                            <div class="section">DIFFICULTY</div>
+                            <div class="row">
+                                @foreach(var i in Enumerable.Range(0,5))
+                                {
+                                    bool open=i<=s.Unlocked;
+                                    <button class="tabbtn @(f.Difficulty==i?"selected":"") @(open?"":"locked")" onclick=@(()=>f.SetDifficulty(i))>@r.Difficulties[i].Name</button>
+                                }
+                            </div>
+                            <div class="dim">@($"Enemy damage ×{f.Tier.Damage:0.##}  ·  health ×{f.Tier.Health:0.##}  ·  rewards ×{f.Tier.Reward:0.##}")</div>
                         }
-                        <div class="note">Ready up to enter planning. Use the Steam overlay for invites.</div>
-                    }
-                    else if(f.Phase==Season.Planning && p!=null)
-                    {
-                        <div class="note">Choose a plot, then one delivery. @f.Points / 12 points. Charged at departure only.</div>
-                        <div class="row">
-                            <div class="map">
-                                <div class="house">HOME</div>
-                                @foreach(var m in f.All("Plan"))
-                                {
-                                    var taken=f.Team.FirstOrDefault(x=>x.PlanId>=0 && x.PlanSlot==m.Index);
-                                    <button class="pin @(m.Index==plot?"hot":"")" style="@Plot(m)" onclick=@(()=>plot=m.Index)>@(taken==null?(m.Index+1).ToString():"✓")</button>
-                                }
-                            </div>
-                            <div class="orders">
-                                @foreach(var i in Enumerable.Range(0,r.Plans.Length))
-                                {
-                                    var a=r.Plans[i];
-                                    <button class="@(p.PlanId==i?"hot":"")" onclick=@(()=>p.Order(i,plot))>@a.Name  /  @a.Price coins  /  @a.Points pt</button>
-                                }
-                                <button onclick=@(()=>p.Order(-1,0))>Clear order</button>
-                            </div>
-                        </div>
-                    }
-                    else if(f.Phase is Season.Won or Season.Lost)
-                    {
-                        <div class="heading">@f.Coins coins  /  @(f.Coins*2) XP  /  @f.Ships ships</div>
-                        <div class="note">@(f.Phase==Season.Won?"The cows have voted to keep you.":"The scarecrow is filing for overtime.")</div>
-                    }
-                    @foreach(var mate in f.Team)
-                    {
-                        <div class="row">
-                            <div class="note">@(mate.Ready?"✓":"○") @mate.NameTag / @r.Jobs[mate.Job] @mate.Level @(f.Phase==Season.Planning && mate.PlanId>=0?r.Plans[mate.PlanId].Name+" #"+(mate.PlanSlot+1):"") @(f.Phase is Season.Won or Season.Lost?mate.Kills+" kills • "+mate.Revives+" revives":"")</div>
-                            @if(Networking.IsHost && mate!=p){<button onclick=@(()=>mate.Network.Owner.Kick("Removed by host"))>Kick</button>}
-                        </div>
-                    }
-                    <div class="row">
-                        @if(p!=null){<button class="hot" onclick=@(()=>p.Vote())>@(p.Ready?"Unready":"Ready")</button>}
-                        @if(Networking.IsHost)
+                        else if(f.Phase==Season.Planning && p!=null)
                         {
-                            @if(f.Team.Any() && f.Team.All(x=>x.Ready))
-                            {
-                                <button class="hot" onclick=@(()=>f.Advance())>@(f.Phase==Season.Lobby?"Plan defense":f.Phase==Season.Planning?"Start run":"Return to lobby")</button>
-                            }
-                            @if(f.Phase is Season.Lobby or Season.Planning){<button onclick=@(()=>f.Cancel())>Back</button>}
+                            <div class="row aligntop">
+                                <div class="map">
+                                    <div class="house"><i>home</i></div>
+                                    @foreach(var m in f.All("Plan"))
+                                    {
+                                        var taken=f.Team.FirstOrDefault(x=>x.PlanId>=0 && x.PlanSlot==m.Index);
+                                        <button class="pin @(m.Index==plot?"selected":"") @(taken!=null?"taken":"")" style="@Plot(m)" onclick=@(()=>plot=m.Index)>@(taken==null?(m.Index+1).ToString():"✓")</button>
+                                    }
+                                </div>
+                                <div class="orders">
+                                    <div class="row between"><div class="section">@($"DELIVERY  ·  PLOT {plot+1}")</div><div class="dim">@($"{f.Points} / 12 PTS")</div></div>
+                                    @foreach(var i in Enumerable.Range(0,r.Plans.Length))
+                                    {
+                                        var a=r.Plans[i];
+                                        <button class="order @(p.PlanId==i?"selected":"") @(a.Price>p.Balance?"locked":"")" onclick=@(()=>p.Order(i,plot))><div class="grow">@a.Name</div><div class="dim">@($"{a.Points} PT")</div><div class="price"><i>paid</i>@a.Price</div></button>
+                                    }
+                                    <button class="ghost" onclick=@(()=>p.Order(-1,0))><i>close</i>No delivery</button>
+                                </div>
+                            </div>
                         }
-                        else{<button onclick=@(()=>Networking.Disconnect())>Leave</button>}
-                    </div>
-                }
-            </div>
+                        else if(f.Phase is Season.Won or Season.Lost)
+                        {
+                            <div class="grid3">
+                                <div class="card stat"><i>paid</i><div class="pnum">@f.Coins</div><div class="dim">COINS EARNED</div></div>
+                                <div class="card stat"><i>trending_up</i><div class="pnum">@(f.Coins*2)</div><div class="dim">XP EARNED</div></div>
+                                <div class="card stat"><i>rocket</i><div class="pnum">@f.Ships</div><div class="dim">SHIPS DOWNED</div></div>
+                            </div>
+                        }
+
+                        @if(!f.Solo || f.Phase is Season.Won or Season.Lost)
+                        {
+                            <div class="section">CREW</div>
+                            @foreach(var mate in f.Team)
+                            {
+                                <div class="listrow">
+                                    <i class="@(mate.Ready?"ok":"wait")">@(mate.Ready?"check_circle":"radio_button_unchecked")</i>
+                                    <div class="grow">@mate.NameTag</div>
+                                    <div class="dim">@($"{r.Jobs[mate.Job]} {mate.Level}"+(f.Phase==Season.Planning && mate.PlanId>=0?"  ·  "+r.Plans[mate.PlanId].Name:"")+(f.Phase is Season.Won or Season.Lost?$"  ·  {mate.Kills} kills  ·  {mate.Revives} revives":""))</div>
+                                    @if(Networking.IsHost && mate!=p){<button class="pill off" onclick=@(()=>mate.Network.Owner.Kick("Removed by host"))>Kick</button>}
+                                </div>
+                            }
+                        }
+
+                        <div class="actions">
+                            @if(f.Solo && Networking.IsHost)
+                            {
+                                <button class="primary deploy go" onclick=@(()=>f.Proceed())><i>@(f.Phase==Season.Planning?"wb_twilight":"arrow_forward")</i><div class="label"><div class="big">@NextLabel(f)</div><div class="sub">@NextSub(f)</div></div><i class="chev">chevron_right</i></button>
+                            }
+                            else
+                            {
+                                @if(p!=null){<button class="primary @(p.Ready?"coop":"deploy")" onclick=@(()=>p.Vote())><i>@(p.Ready?"close":"check")</i><div class="label"><div class="big">@(p.Ready?"UNREADY":"READY UP")</div><div class="sub">@($"{f.Team.Count(x=>x.Ready)} / {f.Team.Count()} ready")</div></div></button>}
+                                @if(Networking.IsHost && f.Team.Any() && f.Team.All(x=>x.Ready))
+                                {
+                                    <button class="primary deploy go" onclick=@(()=>f.Advance())><i>arrow_forward</i><div class="label"><div class="big">@NextLabel(f)</div><div class="sub">Everyone is ready</div></div></button>
+                                }
+                            }
+                            <div class="row">
+                                @if(Networking.IsHost && f.Phase is Season.Lobby or Season.Planning){<button class="ghost" onclick=@(()=>f.Cancel())><i>arrow_back</i>@(f.Phase==Season.Planning?"Back to briefing":"Back to menu")</button>}
+                                @if(!Networking.IsHost){<button class="ghost danger" onclick=@(()=>Networking.Disconnect())><i>logout</i>Leave farm</button>}
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
         </div>
     }
     else if(p!=null)
     {
+        @if(p.Standing && p.Hp<=30){<div class="vignette low"></div>}
+        @if(Time.Now<hurtUntil){<div class="vignette hurt"></div>}
+
         <div class="top">
-            <div class="kicker">@f.Tier.Name  /  NIGHT @f.Night  /  @f.Phase  @Timer(f.Clock)</div>
+            <div class="phase @(f.Fighting?"night":"day")">
+                <i>@(f.Fighting?"dark_mode":"light_mode")</i>
+                <div class="pname">@PhaseName(f)</div>
+                <div class="clock">@Timer(f.Clock)</div>
+            </div>
             <div class="objective">@Objective(f)</div>
-            <div class="alert">@f.Warning   @f.EventName</div>
+            @if(!string.IsNullOrEmpty(f.Warning) || !string.IsNullOrEmpty(f.EventName))
+            {
+                <div class="alert"><i>warning</i>@($"{f.Warning} {f.EventName}".Trim())</div>
+            }
             @foreach(var boss in f.Units.Where(u=>u.Kind is "Ship" or "Hull" or "Core" or "Pod"))
             {
-                <div class="tag">@boss.Kind  @boss.Hp / @boss.MaxHp @(boss.Kind=="Ship"?"   Engines  "+boss.LeftEngine+"  •  "+boss.RightEngine:"")</div>
+                <div class="boss">
+                    <div class="row between"><div class="bname">@BossName(boss.Kind)</div><div class="dim">@(boss.Kind=="Ship"?"ENGINES "+boss.LeftEngine+" / "+boss.RightEngine:boss.Hp+" / "+boss.MaxHp)</div></div>
+                    <div class="bar"><div class="fill boss" style="@Meter(boss.Hp,boss.MaxHp)"></div></div>
+                </div>
             }
         </div>
+
         <div class="crew">
             @foreach(var mate in f.Team)
             {
-                <div class="tag">@mate.NameTag   @(mate.Dead?"OUT":mate.Standing?mate.Hp+" HP":"DOWN "+(int)mate.Bleed+"s")</div>
+                <div class="mate @(mate.Standing?"":"down") @(mate==p?"me":"")">
+                    <div class="row between"><div class="mname">@mate.NameTag</div><div class="dim">@(mate.Dead?"OUT":mate.Standing?mate.Hp.ToString():"DOWN "+(int)mate.Bleed+"s")</div></div>
+                    <div class="bar thin"><div class="fill @(mate.Hp<=30?"low":"")" style="@Meter(mate.Hp,mate.Job==4?120+mate.A*5:100)"></div></div>
+                </div>
             }
             @if(p.DebugInfo)
             {
-                <div class="tag">@f.Pace / Stress @f.Stress.ToString("0.00") / Budget @f.Budget.ToString("0.0")</div>
-                <div class="tag">@f.Units.Count(x=>x.Kind=="Alien") alive / @f.LastSpawn</div>
+                <div class="mate dim">@($"{f.Pace} · stress {f.Stress:0.00} · budget {f.Budget:0.0}")</div>
+                <div class="mate dim">@($"{f.Units.Count(x=>x.Kind=="Alien")} alive · {f.LastSpawn}")</div>
             }
         </div>
+
         @foreach(var ally in f.Team.Where(x=>x!=p && !x.Dead))
         {
-            <div class="mark" style="@Loc(ally.WorldPosition+Vector3.Up*85)">@ally.NameTag @(ally.Standing?"":"HELP")</div>
+            <div class="mark ally @(ally.Standing?"":"help")" style="@Loc(ally.WorldPosition+Vector3.Up*85)"><i>@(ally.Standing?"person":"sos")</i>@ally.NameTag</div>
         }
         @foreach(var mate in f.Team.Where(x=>x.PingTime>0))
         {
-            <div class="mark" style="@Loc(mate.Ping)">◆ @mate.NameTag</div>
+            <div class="mark ping" style="@Loc(mate.Ping)"><i>location_on</i>@mate.NameTag</div>
         }
         @foreach(var u in f.Units.Where(x=>x.Kind is "Pod" or "Flak" or "Generator" or "Ammo" or "Med" or "Wreck" || x.Kind=="Alien" && p.Tracking>0))
         {
-            <div class="mark" style="@Loc(u.WorldPosition+Vector3.Up*75)">@u.Label</div>
+            <div class="mark @(u.Hostile?"enemy":"")" style="@Loc(u.WorldPosition+Vector3.Up*75)"><i>@UnitIcon(u.Kind)</i>@u.Label</div>
         }
         @if(f.Traps>0 && f.Phase==Season.Prep)
         {
             @foreach(var x in f.All("Trap"))
             {
-                <div class="mark" style="@Loc(x.WorldPosition)">5  /  TRAP</div>
+                <div class="mark trap" style="@Loc(x.WorldPosition)"><i>adjust</i>@("5 · TRAP")</div>
             }
         }
-        <div class="aim @(p.Friendly?"risk":"")">@(p.Friendly?"FRIENDLY":p.Hit?"×":"+")</div>
-        <div class="interact">
-            @if(p.Dead){<div class="tag">Spectating until dawn</div>}
-            else if(!p.Standing){<div class="tag">Downed by @p.Cause  /  @((int)p.Bleed)s  @(p.SelfAvailable?"Hold E to get up":"6 to ping")  @Percent(p.Help,r.Revive)</div>}
-            else if(p.Patient!=null){<div class="tag">Hold E  /  Revive @p.Patient.NameTag  @Percent(p.Patient.Help,r.Revive)</div>}
-            else if(p.Nearby!=null){<div class="tag">E  /  @p.Nearby.Label</div>}
+
+        <div class="crosshair @(p.Friendly?"risk":"")">
+            <div class="ch l"></div><div class="ch r"></div><div class="ch t"></div><div class="ch b"></div><div class="dot"></div>
+            @if(p.Hit){<div class="hitmark @(Time.Now<killUntil?"kill":"")"><div class="hx a"></div><div class="hx b"></div><div class="hx c"></div><div class="hx d"></div></div>}
         </div>
-        <div class="bottom">
-            <div class="card">
-                <div class="kicker">@r.Jobs[p.Job]  /  @p.Armor ARMOR</div>
-                <div class="big">@p.Hp HP  •  @((int)p.Stamina) STA</div>
-                <div>4  @abilities[p.Job]  @(p.Ability>0?((int)p.Ability+1)+"s":"READY")</div>
+        @if(p.Friendly){<div class="friendly">FRIENDLY</div>}
+
+        <div class="interact">
+            @if(p.Dead){<div class="prompt"><i>visibility</i>Spectating until dawn</div>}
+            else if(!p.Standing)
+            {
+                <div class="prompt down"><div class="col"><div>@($"Downed by {p.Cause}  ·  {(int)p.Bleed}s")</div><div class="dim">@(p.SelfAvailable?"Hold E to get up":"Press 6 to ping for help")</div><div class="bar thin"><div class="fill" style="@Meter(p.Help,r.Revive)"></div></div></div></div>
+            }
+            else if(p.Patient!=null)
+            {
+                <div class="prompt"><div class="key">E</div><div class="col"><div>@($"Hold to revive {p.Patient.NameTag}")</div><div class="bar thin"><div class="fill" style="@Meter(p.Patient.Help,r.Revive)"></div></div></div></div>
+            }
+            else if(p.Nearby!=null){<div class="prompt"><div class="key">E</div>@p.Nearby.Label</div>}
+        </div>
+
+        <div class="feed">
+            @foreach(var item in feed.Where(x=>Time.Now-x.time<2.6f))
+            {
+                <div class="toast"><i>@item.icon</i>@item.text</div>
+            }
+        </div>
+
+        @if(Time.Now<bannerUntil)
+        {
+            <div class="banner @(f.Fighting||f.Phase==Season.Lost?"night":"day")">
+                <div class="bkicker">@bannerKicker</div>
+                <div class="btitle">@bannerTitle</div>
+                <div class="bsub">@bannerSub</div>
             </div>
-            <div class="card">
-                <div class="kicker">@f.Wood PLANKS   /   @f.Scrap SCRAP   /   @f.Traps TRAPS</div>
-                <div class="big">@p.Spec.Name   @(p.Reloading>0?"RELOAD":p.Ammo+" / "+p.Reserve)</div>
-                <div>G  @p.Grenades dynamite   •   Q  radio   •   6  ping</div>
+        }
+
+        <div class="bottom">
+            <div class="panel vitals">
+                <div class="row">
+                    <i class="hearticon @(p.Hp<=30?"low":"")">favorite</i>
+                    <div class="hp">@p.Hp</div>
+                    <div class="col grow">
+                        <div class="row between"><div class="dim">@r.Jobs[p.Job].ToUpperInvariant()</div>@if(p.Armor>0){<div class="armor"><i>shield</i>@p.Armor</div>}</div>
+                        <div class="bar"><div class="fill @(p.Hp<=30?"low":"")" style="@Meter(p.Hp,p.Job==4?120+p.A*5:100)"></div></div>
+                        <div class="bar stamina"><div class="fill energy" style="@Meter(p.Stamina,100)"></div></div>
+                    </div>
+                </div>
+                <div class="row abilities">
+                    <div class="ability @(p.Ability>0?"cool":"ready")"><div class="key">4</div><i>@JobIcon(p.Job)</i><div class="grow">@abilities[p.Job]</div><div>@(p.Ability>0?((int)p.Ability+1)+"s":"READY")</div></div>
+                </div>
+            </div>
+
+            <div class="panel weapon">
+                <div class="row resources">
+                    <div class="res"><i>carpenter</i>@f.Wood</div>
+                    <div class="res"><i>hardware</i>@f.Scrap</div>
+                    <div class="res"><i>adjust</i>@f.Traps</div>
+                    <div class="res"><i>local_fire_department</i>@p.Grenades</div>
+                </div>
+                <div class="row ammo">
+                    <div class="col grow"><div class="dim">@slotNames[p.Slot]</div><div class="wname">@p.Spec.Name</div></div>
+                    @if(p.Reloading>0){<div class="reload">RELOADING</div>}
+                    else if(p.Slot==2 && p.Weapon!=14){<div class="mag">∞</div>}
+                    else{<div class="mag @(p.Ammo<=Math.Max(1,p.Capacity/4)?"low":"")">@p.Ammo</div><div class="reserve">@($"/ {p.Reserve}")</div>}
+                </div>
+                <div class="bar thin"><div class="fill energy" style="@Meter(p.Ammo,p.Capacity)"></div></div>
             </div>
         </div>
     }
@@ -263,19 +445,108 @@
     int plot;
     bool confirm;
     List<LobbyInformation> servers=new();
-    readonly string[] tabs={"Play","Farmer","Armory","Progress","Settings","Guide","Credits"};
+    readonly string[] tabs={"Farmer","Armory","Progress","Settings","How to play","Credits"};
     readonly string[] abilities={"Overclock","Tracker","Livestock Medicine","Big Bang","Lasso"};
-    readonly string[] mods={"Sight • 14% less spread","Magazine • 20% capacity","Barrel • 8% damage","Grip • 20% less recoil"};
-    readonly string[] branches={"Turret • +20 HP","Motor • +2s boost","Repair • +20 HP","Precision • +6% aimed","Breaker • +8 ship damage","Survival • +1 trap","Cloud • +1 heal","Revive • +10% speed","Supplies • +1 scrap","Charge • +35 damage","Stock • +1 dynamite","Blast • +20 damage","Armor • +5 HP","Boards • +20 HP","Melee • +8 damage"};
-    protected override int BuildHash()=>HashCode.Combine((int)(Time.Now*12),tab,plot,status,confirm);
-    string Timer(float time)=>$"{(int)time/60:00}:{(int)time%60:00}";
-    string Percent(float value,float max)=>$"{(int)(100*value/max)}%";
+    readonly string[] slotNames={"PRIMARY","SIDEARM","MELEE"};
+    readonly string[] mods={"Sight: 14% less spread","Magazine: 20% capacity","Barrel: 8% damage","Grip: 20% less recoil"};
+    readonly string[] branches={"Turret • +20 HP","Motor • +2s boost","Repair • +20 HP","Precision • +6% aimed damage","Breaker • +8 ship damage","Survival • +1 trap","Cloud • +1 heal","Revive • +10% speed","Supplies • +1 scrap","Charge • +35 damage","Stock • +1 dynamite","Blast • +20 damage","Armor • +5 HP","Boards • +20 HP","Melee • +8 damage"};
+    readonly (string,string)[] keys={("WASD","Move"),("Shift","Sprint"),("Space","Jump"),("Ctrl","Crouch"),("Mouse 1","Fire"),("Mouse 2","Aim"),("1 2 3","Weapons"),("R","Reload"),("E","Use / build / revive"),("G","Throw dynamite"),("4","Class ability"),("5","Place trap"),("6","Ping"),("0","Vote to start night"),("C","Camera"),("F","Shoulder"),("Q","Radio menu"),("Tab","Director info")};
+
+    // --- feedback state (sounds, banners, toasts) ---
+    Season lastPhase=Season.Menu;
+    int lastHp=-1,lastKills=-1,lastHits=-1,lastWood=-1,lastScrap=-1,lastTraps=-1,lastGrenades=-1,lastNight;
+    string lastWarning="",lastEvent="";
+    float hurtUntil,killUntil,bannerUntil,nextHeartbeat;
+    string bannerKicker="",bannerTitle="",bannerSub="";
+    readonly List<(string text,string icon,float time)> feed=new();
+
+    protected override int BuildHash()=>HashCode.Combine((int)(Time.Now*15),tab,plot,status,confirm);
+
+    protected override void OnUpdate()
+    {
+        var f=F;
+        if(f?.Rules==null || f.Save==null) return;
+        var p=f.Local;
+        if(f.Phase!=lastPhase)
+        {
+            OnPhase(f,lastPhase,f.Phase);
+            lastPhase=f.Phase;
+        }
+        if(!f.Active || p==null){lastHp=-1;return;}
+        if(lastHp>=0 && p.Hp<lastHp){hurtUntil=Time.Now+.35f;Play("hurt");}
+        lastHp=p.Hp;
+        if(p.Standing && p.Hp<=30 && Time.Now>nextHeartbeat){nextHeartbeat=Time.Now+1.1f;Play("low_health");}
+        if(lastKills>=0 && p.Kills>lastKills){killUntil=Time.Now+.25f;Play("kill_confirm");}
+        else if(lastHits>=0 && p.Hits>lastHits) Play("hit_tick");
+        lastKills=p.Kills;lastHits=p.Hits;
+        Gain(ref lastWood,f.Wood,"carpenter","PLANKS",true);
+        Gain(ref lastScrap,f.Scrap,"hardware","SCRAP",false);
+        Gain(ref lastTraps,f.Traps,"adjust","TRAPS",false);
+        Gain(ref lastGrenades,p.Grenades,"local_fire_department","DYNAMITE",false);
+        if(f.Warning!=lastWarning){if(!string.IsNullOrEmpty(f.Warning)){Play("warning");Toast("warning",f.Warning);}lastWarning=f.Warning;}
+        if(f.EventName!=lastEvent){if(!string.IsNullOrEmpty(f.EventName)){Play("warning");Banner("WEATHER EVENT",f.EventName.ToUpperInvariant(),EventHint(f.EventName),2.6f);}lastEvent=f.EventName;}
+        if(f.Night!=lastNight && f.Phase==Season.Prep && lastNight>0){Banner("DAWN",$"NIGHT {lastNight} SURVIVED","Rebuild before dark",3);Play("dawn");}
+        lastNight=f.Night;
+    }
+    void Gain(ref int last,int now,string icon,string label,bool knockOnSpend)
+    {
+        if(last>=0 && now>last){Toast(icon,$"+{now-last} {label}");Play("pickup");}
+        else if(last>=0 && now<last && knockOnSpend) Play("build_knock");
+        last=now;
+    }
+    void OnPhase(FarmMatch f,Season from,Season to)
+    {
+        switch(to)
+        {
+            case Season.Lobby: if(from==Season.Menu) Play("ui_open"); break;
+            case Season.Prep: Banner($"NIGHT {f.Night}  ·  {f.Tier.Name.ToUpperInvariant()}","PREPARE THE FARM","Gather supplies and board up before sundown",3.4f); Play("dawn"); break;
+            case Season.Night: Banner($"NIGHT {f.Night}","THEY'RE COMING","Hold the farmhouse until sunrise",3.4f); Play("night_falls"); break;
+            case Season.Shields: Banner("FINAL ASSAULT","DESTROY THE PODS","Three shield pods protect the mothership",3.4f); Play("night_falls"); break;
+            case Season.Hull: Banner("SHIELDS DOWN","MAN THE FLAK GUN","Hold E by the flak gun and aim at the hull",3.4f); Play("warning"); break;
+            case Season.Core: Banner("HULL BREACHED","DESTROY THE CORE","One last push",3.4f); Play("warning"); break;
+            case Season.Won: Play("victory"); break;
+            case Season.Lost: Play("defeat"); break;
+        }
+    }
+    void Banner(string kicker,string title,string sub,float time){bannerKicker=kicker;bannerTitle=title;bannerSub=sub;bannerUntil=Time.Now+time;}
+    void Toast(string icon,string text){feed.Add((text,icon,Time.Now));if(feed.Count>6)feed.RemoveAt(0);}
+    static void Play(string name)=>Sound.Play($"farm/sounds/{name}.sound");
+    static string EventHint(string e)=>e switch{"Blackout"=>"Restore power at the generator","Thunderstorm"=>"Keep moving — lightning targets farmers","Flooding"=>"The low field is slowing you down","Twister"=>"Stay clear of the funnel",_=>""};
+
+    // --- formatting helpers ---
+    void Home(){tab="Play";confirm=false;}
+    void Coop()=>tab="Co-op";
+    void Open(string item){tab=item;confirm=false;}
+    string Meter(float current,float capacity)=>$"width:{Math.Clamp(100*current/Math.Max(capacity,1),0,100):0.#}%;";
+    string Timer(float time)=>$"{(int)time/60}:{(int)time%60:00}";
+    static string JobIcon(int j)=>j switch{0=>"build",1=>"my_location",2=>"medical_services",3=>"local_fire_department",_=>"agriculture"};
+    static string TabIcon(string t)=>t switch{"Farmer"=>"badge","Armory"=>"inventory_2","Progress"=>"emoji_events","Settings"=>"tune","How to play"=>"menu_book",_=>"info"};
+    static string UnitIcon(string k)=>k switch{"Pod"=>"hexagon","Flak"=>"rocket_launch","Generator"=>"bolt","Ammo"=>"inventory","Med"=>"medical_services","Wreck"=>"local_fire_department","Alien"=>"pest_control",_=>"place"};
+    static string BossName(string k)=>k switch{"Ship"=>"DROP SHIP","Hull"=>"MOTHERSHIP HULL","Core"=>"MOTHERSHIP CORE",_=>"SHIELD POD"};
+    (int into,int need) Xp(FarmProfile s,int j)
+    {
+        int xp=s.XP[j],l=1;
+        while(l<30 && xp>=300+100*l) xp-=300+100*l++;
+        return l>=30?(1,1):(xp,300+100*l);
+    }
+    string XpMeter(FarmProfile s,int j){var x=Xp(s,j);return Meter(x.into,x.need);}
+    string XpText(FarmProfile s,int j){var x=Xp(s,j);return s.Level(j)>=30?"MAX LEVEL":$"{x.into} / {x.need} XP";}
+    string PhaseName(FarmMatch f)=>f.Phase switch{Season.Prep=>$"NIGHT {f.Night} · PREP",Season.Night=>$"NIGHT {f.Night}",Season.Shields=>"SHIELD PODS",Season.Hull=>"HULL",Season.Core=>"CORE",_=>f.Phase.ToString().ToUpperInvariant()};
+    string PageTitle(FarmMatch f)=>f.Active?"Field radio":f.Phase switch{
+        Season.Menu=>tab,Season.Won=>"Harvest saved!",Season.Lost=>"Farm overrun",Season.Planning=>"Plan your defense",_=>"Mission briefing"};
+    string PageSub(FarmMatch f)=>f.Active?"Adjust settings or head back out.":f.Phase switch{
+        Season.Menu=>tab switch{"Co-op"=>"Defend the farm with up to eight friends.","Farmer"=>"Pick a class and spend skill points.","Armory"=>"Buy weapons and set up your kits.","Progress"=>"Your record across every farm.","Settings"=>"Camera, aim and effects.","How to play"=>"Everything you need for the first night.",_=>""},
+        Season.Won=>"The cows have voted to keep you.",Season.Lost=>"The scarecrow is filing for overtime.",
+        Season.Planning=>"Pick a plot on the map, then order one delivery. Charged when the run starts.",
+        _=>(f.Endless?"Never-Ending Harvest":"Three Nights")+"  ·  "+f.Tier.Name};
+    string NextLabel(FarmMatch f)=>f.Phase switch{Season.Lobby=>"PLAN DEFENSE",Season.Planning=>"START NIGHT 1",_=>"PLAY AGAIN"};
+    string NextSub(FarmMatch f)=>f.Phase switch{Season.Lobby=>"Choose a delivery for your farm",Season.Planning=>"Prep phase begins immediately",_=>"Return to the briefing"};
     string Objective(FarmMatch f)=>f.Phase switch {
-        Season.Prep=>$"Gather supplies  •  E to build  •  0 vote for night  ({f.Team.Count(x=>x.Ready)}/{f.Team.Count()})",
+        Season.Prep=>$"Gather supplies · E to build · press 0 to start the night ({f.Team.Count(x=>x.Ready)}/{f.Team.Count()})",
         Season.Shields=>"Destroy the three shield pods",
         Season.Hull=>"Aim the flak gun at the hull. Avoid the gold rings.",
         Season.Core=>"Destroy the core",
-        _=>f.Powered?"Keep the crew alive":"Restore the generator"
+        _=>f.Powered?"Keep the crew alive":"Restore the generator!"
     };
     string Loc(Vector3 pos)
     {
@@ -285,9 +556,14 @@
     }
     string Plot(FarmMarker m)
     {
-        var d=m.WorldPosition-F.Pos("House");
-        return $"left:{120+(int)(d.x*.24f)}px;top:{120-(int)(d.y*.24f)}px;";
+        // Fit every plot (and the house at the centre) inside the 300px map with a margin.
+        var home=F.Pos("House");
+        float reach=F.All("Plan").Max(x=>Math.Max(Math.Abs(x.WorldPosition.x-home.x),Math.Abs(x.WorldPosition.y-home.y)));
+        float k=120f/Math.Max(reach,1);
+        var d=m.WorldPosition-home;
+        return $"left:{132+(int)(d.y*-k)}px;top:{132-(int)(d.x*k)}px;";
     }
+
     async void Browse(bool friends,bool quick)
     {
         status="Looking for farms…";servers.Clear();
@@ -302,10 +578,16 @@
     }
     void Pick(int job){confirm=false;F.Save.Job=job;F.Save.Store();}
     void Preset(int i){F.Save.Slot=i;F.Save.Store();}
+    void Buy(int id)
+    {
+        var s=F.Save;var g=F.Rules.Guns[id];
+        if(!s.Owned.Contains(id) && (s.Highest<g.Level || s.Coins<g.Price)){Play("ui_error");return;}
+        s.Buy(F.Rules,id);
+    }
     void Learn(int i)
     {
         var s=F.Save;int n=s.Job*3+i;
-        if(s.Free<=s.Skills[n] || s.Skills[n]>=5)return;
+        if(s.Free<=s.Skills[n] || s.Skills[n]>=5){Play("ui_error");return;}
         s.Skills[n]++;s.Store();
     }
     void Respec(){var s=F.Save;Array.Clear(s.Skills,s.Job*3,3);s.Store();}
@@ -317,7 +599,7 @@
     void Mod()
     {
         var s=F.Save;int n=s.Kit[0];
-        if(s.Coins<250 || s.Mods[n]>=4)return;
+        if(s.Coins<250 || s.Mods[n]>=4){Play("ui_error");return;}
         s.Coins-=250;s.Mods[n]++;s.Store();
     }
     void Setting(int i)
@@ -332,6 +614,10 @@
         }
         s.Store();
     }
-    void Difficulty(){F.Difficulty=(F.Difficulty+1)%(F.Save.Unlocked+1);foreach(var x in F.Team)x.Ready=false;}
-    void Mode(){F.Endless=!F.Endless;foreach(var x in F.Team)x.Ready=false;}
+    void SetMode(bool endless)
+    {
+        if(!Networking.IsHost || F.Phase!=Season.Lobby)return;
+        if(endless && F.Save.Wins==0){Play("ui_error");return;}
+        F.Endless=endless;foreach(var x in F.Team)x.Ready=false;
+    }
 }

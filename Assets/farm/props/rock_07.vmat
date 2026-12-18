@@ -1,0 +1,9 @@
+Layer0
+{
+ shader "standard.vfx"
+ g_flModelTintAmount "1"
+ TextureColor "farm/props/rock_07_color.jpg"
+ TextureNormal "farm/props/rock_07_nor_dx.jpg"
+ TextureRoughness "farm/props/rock_07_Rough.jpg"
+ 
+}

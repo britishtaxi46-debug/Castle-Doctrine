@@ -1,0 +1,7 @@
+Layer0
+{
+ shader "standard.vfx"
+ TextureColor "[1.0 1.0 1.0 1.0]"
+ g_flModelTintAmount "1"
+ TextureRoughness "[0.87 0.87 0.87 0.87]"
+}

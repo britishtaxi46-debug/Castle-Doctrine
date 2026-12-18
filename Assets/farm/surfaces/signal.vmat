@@ -1,0 +1,11 @@
+Layer0
+{
+ shader "standard.vfx"
+ g_flModelTintAmount "1"
+ TextureColor "[1.0 1.0 1.0 1.0]"
+ F_SELF_ILLUM "1"
+ TextureSelfIllumMask "[1.0 1.0 1.0 1.0]"
+ g_vSelfIllumTint "[0.04 1.0 0.68]"
+ g_flSelfIllumScale "2.5"
+ g_flSelfIllumBrightness "1"
+}

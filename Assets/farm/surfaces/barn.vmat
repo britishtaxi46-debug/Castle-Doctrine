@@ -1,0 +1,12 @@
+Layer0
+{
+ shader "standard.vfx"
+ g_flModelTintAmount "1.0"
+ g_vColorTint "[1 1 1 1]"
+ TextureColor "farm/surfaces/weathered_plank_siding_Diffuse.jpg"
+ TextureNormal "farm/surfaces/weathered_plank_siding_nor_dx.jpg"
+ TextureRoughness "farm/surfaces/weathered_plank_siding_Rough.jpg"
+ g_flMetalness "0"
+ g_bFogEnabled "1"
+ g_vTexCoordScale "[3 2]"
+}

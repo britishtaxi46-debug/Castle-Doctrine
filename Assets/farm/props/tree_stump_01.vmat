@@ -1,0 +1,9 @@
+Layer0
+{
+ shader "standard.vfx"
+ g_flModelTintAmount "1"
+ TextureColor "farm/props/tree_stump_01_color.jpg"
+ TextureNormal "farm/props/tree_stump_01_nor_dx.jpg"
+ TextureRoughness "farm/props/tree_stump_01_Rough.jpg"
+ 
+}

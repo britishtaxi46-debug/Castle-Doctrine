@@ -93,6 +93,21 @@ public sealed class FarmMatch : Component
             obj.NetworkSpawn(true,c);
         }
     }
+    /// <summary>True when only the local player can be in this farm, so ready checks are pointless.</summary>
+    public bool Solo => solo || (Networking.IsHost && Team.Count()<=1 && Connection.All.Count(c=>c.IsActive)<=1);
+    /// <summary>Solo shortcut: ready the (only) farmer and move to the next phase in one click.</summary>
+    public void Proceed()
+    {
+        if(!Networking.IsHost || !Solo || !Team.Any()) return;
+        foreach(var p in Team) p.Ready=true;
+        Advance();
+    }
+    public void SetDifficulty(int tier)
+    {
+        if(!Networking.IsHost || Phase!=Season.Lobby || tier<0 || tier>Math.Min(4,Save.Unlocked)) return;
+        Difficulty=tier;
+        foreach(var x in Team) x.Ready=false;
+    }
     public void Cancel()
     {
         if(!Networking.IsHost || Phase is not (Season.Lobby or Season.Planning))return;

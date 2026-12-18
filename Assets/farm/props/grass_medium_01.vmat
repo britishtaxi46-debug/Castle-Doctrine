@@ -1,0 +1,12 @@
+Layer0
+{
+ shader "standard.vfx"
+ g_flModelTintAmount "1"
+ TextureColor "farm/props/grass_medium_01_color.jpg"
+ TextureNormal "farm/props/grass_medium_01_nor_dx.jpg"
+ TextureRoughness "farm/props/grass_medium_01_Rough.jpg"
+ F_ALPHA_TEST "1"
+ F_RENDER_BACKFACES "1"
+ TextureTranslucency "farm/props/grass_medium_01_Alpha.jpg"
+ g_flAlphaTestReference "0.44"
+}

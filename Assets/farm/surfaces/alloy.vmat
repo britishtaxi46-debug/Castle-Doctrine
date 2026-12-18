@@ -1,0 +1,9 @@
+Layer0
+{
+ shader "standard.vfx"
+ g_flModelTintAmount "1"
+ TextureColor "[1.0 1.0 1.0 1.0]"
+ g_flMetalness "0.66"
+ TextureRoughness "farm/surfaces/worn_corrugated_iron_Rough.jpg"
+ g_vTexCoordScale "[0.5 0.5]"
+}

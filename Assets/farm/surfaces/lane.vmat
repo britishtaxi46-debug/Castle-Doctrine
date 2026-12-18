@@ -1,0 +1,13 @@
+Layer0
+{
+ shader "standard.vfx"
+ g_flModelTintAmount "1.0"
+ g_vColorTint "[1 1 1 1]"
+ TextureColor "farm/surfaces/grass_path_3_Diffuse.jpg"
+ TextureNormal "farm/surfaces/grass_path_3_nor_dx.jpg"
+ TextureRoughness "farm/surfaces/grass_path_3_Rough.jpg"
+ g_flMetalness "0"
+ g_bFogEnabled "1"
+ g_vTexCoordScale "[11 1]"
+}
+

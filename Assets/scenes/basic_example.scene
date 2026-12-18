@@ -940,7 +940,7 @@
                               "FlipHorizontal": false,
                               "FormatOverride": null
                             },
-                            "compiled": null
+                            "compiled": "textures/generated/svgsource/f12f200bf2fa61ef.vtex"
                           },
                           "BroadcastMessages": []
                         }
@@ -1123,7 +1123,7 @@
                               "FlipHorizontal": false,
                               "FormatOverride": null
                             },
-                            "compiled": null
+                            "compiled": "textures/generated/svgsource/3c1adbc6f9208da.vtex"
                           },
                           "BroadcastMessages": []
                         }
@@ -1306,7 +1306,7 @@
                               "FlipHorizontal": false,
                               "FormatOverride": null
                             },
-                            "compiled": null
+                            "compiled": "textures/generated/svgsource/5e5ffe5425fbdc5e.vtex"
                           },
                           "BroadcastMessages": []
                         }
@@ -1569,7 +1569,7 @@
                               "FlipHorizontal": false,
                               "FormatOverride": null
                             },
-                            "compiled": null
+                            "compiled": "textures/generated/svgsource/e24a8d94e8cc2e4.vtex"
                           },
                           "BroadcastMessages": []
                         }
@@ -1593,7 +1593,7 @@
       "__version": 2,
       "Flags": 0,
       "Name": "Red Box",
-      "Position": "0,0,25",
+      "Position": "100,0,25",
       "Rotation": "0,0,0,1",
       "Scale": "1,1,1",
       "Tags": "",

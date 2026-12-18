@@ -14,7 +14,7 @@ public sealed partial class Farmer
     public Gun Spec => Farm.Rules.Guns[Weapon];
     public int Capacity => Spec.Mag+(Slot==0 && Upgrades>=2?Math.Max(1,Spec.Mag/5):0);
     readonly int[] clip=new int[3],stock=new int[3];
-    float nextShot,predicted,flash,hitTime;
+    float nextShot,predicted,flash,hitTime,bobPhase;
     int shown=-1,previous;
     GameObject gun,muzzle;
     public bool Hit => Time.Now<hitTime;
@@ -163,28 +163,25 @@ public sealed partial class Farmer
         {
             if(gun.IsValid()) gun.Destroy();
             gun=new GameObject(true,Spec.Name);gun.NetworkMode=NetworkMode.Never;shown=Weapon;
-            float len=Slot==1?9:Slot==2?30:19;
-            Shape(f,gun,new(0,0,0),new(len,2.1f,2.6f),Slot==2?Oak:Dark);
-            Shape(f,gun,new(-3,0,-2),new(2,1.8f,5),Oak);
-            if(Slot==2)
-            {
-                int n=Weapon==2?3:1;
-                for(int i=0;i<n;i++) Shape(f,gun,new(18,0,(i-1)*2),new(10,1,Weapon==2?.6f:6),Cream);
-            }
-            else
-            {
-                Shape(f,gun,new(len*.5f,0,.4f),new(len*.57f,1.2f,1.3f),Dark);
-                Shape(f,gun,new(1,0,1.6f),new(4,1,.8f),Gold);
-                if(Slot==0) Shape(f,gun,new(6,0,-1),new(6,2.3f,1.6f),Oak);
-            }
-            muzzle=Shape(f,gun,new(len*.86f,0,0),new(5,3,3),new Color(4,2,.25f),true);
+            muzzle=FarmVisuals.Equip(f,gun,Weapon);
         }
         gun.Enabled=true;muzzle.Enabled=Slot!=2 && f.Save.Flash && Time.Now<flash;
         var rot=Pc.EyeAngles.ToRotation();
         bool first=!IsProxy && !Pc.ThirdPerson;
         if(!IsProxy) Scene.Camera.FieldOfView=f.Save.Fov*(Input.Down("Attack2")?(Weapon==7?.32f:.76f):1);
-        gun.WorldPosition=Pc.EyePosition+rot.Forward*(first?18:22)+rot.Right*(first?6:9)-rot.Up*(first?5:12);
-        gun.WorldRotation=rot*Rotation.FromPitch(Reloading>0?38:Time.Now<flash?-8:0);
+        bool aiming=first && Input.Down("Attack2") && Slot!=2;
+        float kick=Math.Clamp((flash-Time.Now)/.065f,0,1);
+        float tilt=Reloading>0?MathF.Sin(MathF.PI*Reloading/Math.Max(.1f,Spec.Reload)):0;
+        float sway=first && !aiming?MathF.Sin(Time.Now*2.35f)*.16f:0;
+        // Walk bob: scales with ground speed, quicker when sprinting.
+        float speed=Math.Clamp(Pc.Velocity.WithZ(0).Length/290f,0,1);
+        bobPhase+=Time.Delta*(7+speed*6)*(speed>.05f?1:0);
+        float bobUp=first && !aiming?MathF.Abs(MathF.Sin(bobPhase))*.9f*speed:0;
+        float bobSide=first && !aiming?MathF.Sin(bobPhase)*.7f*speed:0;
+        gun.WorldPosition=Pc.EyePosition+rot.Forward*((first?(Slot==1?17:24):24)-2*kick)
+            +rot.Right*((aiming?0:first?6.5f:9)+bobSide)-rot.Up*((aiming?2.45f:first?5.4f:12)+sway+tilt*3+bobUp);
+        gun.WorldRotation=rot*Rotation.From(new Angles(tilt*31-kick*7,Slot==2?kick*42:0,tilt*44));
+        if(Pc.Renderer.IsValid() && Pc.Renderer.Animation.Graph is not null) Pc.Renderer.Animation.Parameters.TrySet("holdtype",Weapon is 0 or 4 or 10?"shotgun":Slot==0?"rifle":Slot==1?"pistol":"melee_weapons");
     }
     protected override void OnDestroy(){if(gun.IsValid()) gun.Destroy();}
 }

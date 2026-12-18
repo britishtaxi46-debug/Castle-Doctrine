@@ -1,0 +1,8 @@
+Layer0
+{
+ shader "standard.vfx"
+ g_flModelTintAmount "1"
+ TextureColor "farm/props/lantern_01_color.jpg"
+ g_flMetalness "0.68"
+ 
+}

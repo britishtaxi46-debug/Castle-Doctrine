@@ -1,0 +1,9 @@
+Layer0
+{
+ shader "standard.vfx"
+ g_flModelTintAmount "1"
+ TextureColor "farm/props/wooden_crate_01_color.jpg"
+ TextureNormal "farm/props/wooden_crate_01_nor_dx.jpg"
+ TextureRoughness "farm/props/wooden_crate_01_Rough.jpg"
+ 
+}

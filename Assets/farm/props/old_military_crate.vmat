@@ -1,0 +1,9 @@
+Layer0
+{
+ shader "standard.vfx"
+ g_flModelTintAmount "1"
+ TextureColor "farm/props/old_military_crate_color.jpg"
+ TextureNormal "farm/props/old_military_crate_nor_dx.jpg"
+ TextureRoughness "farm/props/old_military_crate_Rough.jpg"
+ 
+}

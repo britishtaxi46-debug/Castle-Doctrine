@@ -1,0 +1,9 @@
+Layer0
+{
+ shader "standard.vfx"
+ g_flModelTintAmount "1"
+ TextureColor "farm/props/wine_barrel_01_color.jpg"
+ TextureNormal "farm/props/wine_barrel_01_nor_dx.jpg"
+ TextureRoughness "farm/props/wine_barrel_01_Rough.jpg"
+ 
+}

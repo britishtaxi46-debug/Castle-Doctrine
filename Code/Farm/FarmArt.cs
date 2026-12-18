@@ -32,11 +32,14 @@ public static class FarmArt
         var sun=f.Scene.GetAllComponents<DirectionalLight>().FirstOrDefault(x=>x.GameObject.Name=="Directional Light");
         if(sun.IsValid()) sun.LightColor=night?new Color(.22f,.32f,.62f):new Color(1,.73f,.52f);
         var ambient=f.Scene.GetAllComponents<AmbientLight>().FirstOrDefault();
-        if(ambient.IsValid()) ambient.Color=night?new Color(.13f,.15f,.25f):new Color(.21f,.22f,.24f);
+        if(ambient.IsValid()) ambient.Color=night?new Color(.13f,.15f,.25f):new Color(.34f,.35f,.44f);
+        var mist=f.Scene.GetAllComponents<Fog>().FirstOrDefault();
+        if(mist.IsValid())mist.Color=night?new Color(.06f,.14f,.25f,.59f):new Color(.89f,.55f,.34f,.42f);
         if(!f.Active)
         {
-            cam.WorldPosition=f.Pos("Camera")+Vector3.Left*MathF.Sin(Time.Now*.12f)*110;
-            cam.WorldRotation=Rotation.LookAt(f.Pos("House")+Vector3.Up*76-cam.WorldPosition);
+            cam.FieldOfView=80;
+            cam.WorldPosition=f.Pos("Camera")+Vector3.Left*MathF.Sin(Time.Now*.12f)*38;
+            cam.WorldRotation=Rotation.LookAt(f.Pos("House")+Vector3.Left*260-Vector3.Forward*305+Vector3.Up*112-cam.WorldPosition);
         }
     }
 }
