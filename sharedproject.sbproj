@@ -10,17 +10,13 @@
   "PublishUsedAssetsOnly": true,
   "PackageReferences": [],
   "EditorReferences": null,
-  "Mounts": [
-    "l4d2",
-    "cs2",
-    "css"
-  ],
+  "Mounts": [],
   "IsStandaloneOnly": false,
   "AI": {
     "EnableMcpCommunication": true
   },
   "Metadata": {
-    "MaxPlayers": 64,
+    "MaxPlayers": 8,
     "MinPlayers": 1,
     "TickRate": 50,
     "GameNetworkType": "Multiplayer",
@@ -32,6 +28,6 @@
     "PerMapRanking": false,
     "LeaderboardType": "None",
     "CsProjName": "",
-    "StartupScene": "scenes/basic_example.scene"
+    "StartupScene": "scenes/harvest.scene"
   }
 }

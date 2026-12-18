@@ -1,0 +1,54 @@
+FarmHud {
+    position: absolute;
+    top: 0; bottom: 0; left: 0; right: 0;
+    font-family: Poppins;
+    font-size: 17px;
+    font-weight: 600;
+    color: #fff3cf;
+    pointer-events: none;
+    .shade {
+        position: absolute; width: 100%; height: 100%;
+        background: linear-gradient(90deg, #0d191af7, #111e20ca 37%, #13202915 86%);
+        padding-left: 6%; align-items: center;
+        pointer-events: all;
+    }
+    .sheet {
+        flex-direction: column; width: 700px; max-height: 94%;
+        padding: 28px 32px; overflow-y: scroll;
+        background-color: #132425f5; border-top: 5px solid #efb852;
+        border-bottom: 2px solid #6c7963; box-shadow: 0px 15px 65px #060f0faa;
+        > * { flex-shrink: 0; }
+    }
+    .eyebrow, .kicker { font-size: 14px; letter-spacing: 2px; color: #78ebc4; font-weight: 800; }
+    .title { font-size: 54px; font-weight: 900; letter-spacing: -2px; color: #ffdf97; }
+    .strip { padding: 10px 0; margin-bottom: 14px; border-top: 1px solid #586258; color: #f7bd64; }
+    .row { flex-direction: row; flex-wrap: wrap; align-items: center; }
+    .heading { font-size: 24px; margin: 18px 0 6px; font-weight: 800; }
+    .note { color: #ced7bd; font-size: 17px; margin: 8px 0 13px; max-width: 100%; }
+    button {
+        background-color: #2a4140; color: #fff5d5; padding: 10px 14px;
+        margin: 3px 4px 3px 0; border-radius: 3px; cursor: pointer;
+        font-size: 16px; font-weight: 700; justify-content: center;
+        flex-shrink: 0; align-items: center;
+        &.hot { background-color: #efb852; color: #172323; }
+        &:hover { background-color: #77f2bd; color: #132526; }
+        &:active { background-color: white; }
+        &.gun { width: 49%; font-size: 15px; }
+    }
+    .map { height: 285px; width: 285px; background-color: #435841; border: 2px solid #778f6a; margin-right: 14px; }
+    .pin { position: absolute; width: 39px; height: 39px; }
+    .house { position: absolute; top: 119px; left: 105px; padding: 8px; background-color: #994b34; }
+    .orders { flex-direction: column; width: 305px; button { padding: 5px; font-size: 15px; } }
+    .top { position: absolute; top: 3%; width: 100%; align-items: center; flex-direction: column; }
+    .top .kicker, .card, .tag, .objective { background-color: #102021e8; padding: 6px 15px; }
+    .objective { font-size: 19px; }
+    .tag { margin: 2px; border-left: 3px solid #ffbb52; }
+    .alert, .risk { color: #ff755d; font-weight: 900; font-size: 23px; text-shadow: 1px 2px 3px #0e1719; }
+    .crew { position: absolute; top: 6%; left: 3%; flex-direction: column; align-items: flex-start; }
+    .bottom { position: absolute; bottom: 4%; width: 100%; padding: 0 3%; justify-content: space-between; }
+    .card { padding: 15px 20px; border-bottom: 4px solid #efb852; flex-direction: column; }
+    .big { font-size: 26px; font-weight: 900; }
+    .aim, .interact { position: absolute; width: 100%; top: 50%; transform: translateY(-50%); justify-content: center; font-size: 28px; text-shadow: 0px 1px 4px black; }
+    .interact { top: 66%; font-size: 20px; }
+    .mark { position: absolute; transform: translate(-50%,-50%); color: #78ffd0; font-size: 14px; text-shadow: 1px 1px 3px #051917; }
+}
